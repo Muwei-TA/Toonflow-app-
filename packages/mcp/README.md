@@ -41,7 +41,7 @@ Authorization: Bearer <设置中的访问凭证>
 
 从本机访问设置时显示独立 MCP 监听地址；从远程访问设置时保留页面公网地址下的 `/mcp`。Linux 远程部署请通过 HTTPS 反向代理转发宿主 Server 的 `/mcp`，保留 Authorization 请求头，不将访问凭证写入 URL；本机回环监听地址不能直接用于远程连接。
 
-MCP 凭证只保护 MCP 入口。现有 Web 页面及其接口本身就是管理端，不属于全站认证方案；Linux 远程部署应由反向代理身份认证或私有网络等部署侧措施保护整个站点。
+独立模式的 Web 使用本地账号登录。管理员在服务主机上完成首次初始化，再到设置中开启 MCP。外部 MCP 客户端使用该实例的 MCP Bearer 凭证。插件市场使用单独的市场凭证。
 
 ## stdio
 
@@ -126,7 +126,7 @@ URI 结构为 `toonflow://skills/<技能名称编码>/<技能内文件路径分�
 
 管理结果中的供应商密钥等敏感字段显示为 `[REDACTED]`。不要将读到的脱敏对象整体回写；按操作 schema 提交需要修改的字段，必须提供密钥时填写真实值。
 
-已登录 Toonflow 账号后，`searchPluginMarket` 可按关键词和类型搜索插件，无需打开工作区。调用 `installMarketPlugin` 时传入搜索结果的 `args.id`，用户在指定的本机页面确认后才会下载。通过 `appOperation` 安装节点、工具、技能或添加媒体供应商也会请求确认。
+本地管理员在「设置 → 插件市场 → 连接官方市场」完成独立认证后，`searchPluginMarket` 可按关键词和类型搜索插件，无需打开工作区。调用 `installMarketPlugin` 时传入搜索结果的 `args.id`，用户在指定的本机页面确认后才会下载。通过 `appOperation` 安装节点、工具、技能或添加媒体供应商也会请求确认。
 
 安装并启用开发工具后，MCP 在 `tools/list` 中提供 `developPlugin`。本机 HTTP 或 stdio 客户端可直接用 `guide` 读取 SDK 指南，用 `build` 和显式的 `target.directory` 构建该工作区内的插件。远程开发调用需要连接已打开的本机工作区页面。安装与上传都在工作区界面中确认或提交。
 

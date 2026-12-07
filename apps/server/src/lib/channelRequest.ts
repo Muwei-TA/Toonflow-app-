@@ -11,9 +11,9 @@ export default async function channelRequest(
 ) {
   res.set("Cache-Control", "no-store");
   u.mcpControl.assertAppRequest(req);
-  const token = authenticated ? u.ai.getAccountToken() : "";
+  const token = authenticated ? u.channel.getPluginMarketToken() : "";
   if (authenticated && (!token || req.get("authorization") !== `Bearer ${token}`)) {
-    throw Object.assign(new Error("账号已变更或未登录，请重新登录"), { status: 401 });
+    throw Object.assign(new Error("插件市场认证已变更或未登录，请重新认证"), { status: 401 });
   }
   const controller = new AbortController();
   const abort = () => controller.abort();
@@ -24,8 +24,8 @@ export default async function channelRequest(
   try {
     controller.signal.throwIfAborted();
     const result = await action(u.channel.getChannel(), { token, signal: controller.signal });
-    if (authenticated && u.ai.getAccountToken() !== token) {
-      throw Object.assign(new Error("账号已变更，请刷新后重试"), { status: 401 });
+    if (authenticated && u.channel.getPluginMarketToken() !== token) {
+      throw Object.assign(new Error("插件市场认证已变更，请刷新后重试"), { status: 401 });
     }
     if (!controller.signal.aborted && !res.destroyed) res.json(success(result));
   } catch (error) {

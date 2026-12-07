@@ -62,7 +62,8 @@ import { translate } from "@toonflow/i18n/vue";
 import { ElButton, ElMessage, ElMessageBox, ElNotification } from "element-plus";
 import { IconCalendarClock } from "@tabler/icons-vue";
 import { useWorkspaceStore } from "@/stores/workspace";
-import { multiTenantEnabled, settings } from "@/stores/settings";
+import { multiTenantEnabled } from "@/stores/settings";
+import { localUser } from "@/stores/localAuth";
 import { mobileConnection } from "@/lib/mobile";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 import http from "@/lib/http";
@@ -104,9 +105,8 @@ const automationSource = computed(() => conversations.value.find(item => item.ke
 const readScope = computed(() => {
   const directory = workspaceStore.project?.directory;
   if (!directory || multiTenantEnabled.value) return;
-  const account = settings.value.toonflowAccount as { info?: { phone?: string; userName?: string } } | null | undefined;
   const host = mobileConnection.value.mode === "remote" ? mobileConnection.value.url ?? "remote" : "local";
-  return "toonflow.automationReadRuns." + JSON.stringify([host, directory, account?.info?.phone || account?.info?.userName || null]);
+  return "toonflow.automationReadRuns." + JSON.stringify([host, directory, localUser.value?.id || localUser.value?.userName || null]);
 });
 const unreadRuns = ref(new Map<string, string>());
 function readMarker(key: string) {

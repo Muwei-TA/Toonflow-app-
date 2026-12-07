@@ -196,9 +196,9 @@ async function saveCustomUpdateUrl() {
         throw new Error("请输入不含账号、查询参数或锚点的 HTTP(S) 目录地址");
     }
     savingUpdateUrl.value = true;
-    await saveSettings(current => ({
+    await saveSettings(() => ({
       desktopUpdateCustomUrl: url,
-      ...(url || current.desktopUpdateSource !== "custom" ? {} : { desktopUpdateSource: "official" }),
+      desktopUpdateSource: url ? "custom" : null,
     }));
     customUpdateUrl.value = url;
     ElMessage.success("自定义更新源已保存");

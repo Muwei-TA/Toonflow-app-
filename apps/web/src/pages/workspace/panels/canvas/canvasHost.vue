@@ -16,7 +16,7 @@
       :activateCanvas="activateCanvas"
       :resolveCanvasContext="resolveCanvasContext"
       :flushCanvases="flushSave" />
-    <uploadPluginDialog v-if="pendingUpload" :plugin="pendingUpload.plugin" :pluginFile="pendingUpload.file" :token="toonflowAccountToken" @closed="pendingUpload = undefined" />
+    <uploadPluginDialog v-if="pendingUpload" :plugin="pendingUpload.plugin" :pluginFile="pendingUpload.file" :token="pluginMarketToken" @closed="pendingUpload = undefined" />
   </div>
 </template>
 
@@ -27,7 +27,7 @@ import { waitForControlValue } from "@/lib/mcpControl";
 import canvasPanel from "./index.vue";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 import { useWorkspaceStore } from "@/stores/workspace";
-import { toonflowAccountToken } from "@/stores/settings";
+import { pluginMarketToken } from "@/stores/settings";
 import uploadPluginDialog from "@/components/settings/panels/pluginMarket/uploadPluginDialog.vue";
 import { providePluginUpload } from "@/components/settings/panels/pluginMarket/marketUpload";
 import { createCanvasMention, mentionNodeOutputs, queryMentionNodes, type MentionCanvasSource } from "@toonflow/server/agent/mentionSources";

@@ -13,6 +13,12 @@ export default router.get("/", async (req, res) => {
     res.set("X-Toonflow-Settings-Revision", String(saved.revision));
     return res.json(success({ ...u.multiTenant.userSettings(saved.settings), multiTenantEnabled: true, helloCompleted: true }));
   }
+  const localUser = u.localAuth.requestLocalUser(req);
+  if (!u.multiTenant.isEnabled() && localUser?.role === "user") {
+    const saved = await u.localAuth.readLocalUserSettings(localUser.id);
+    res.set("X-Toonflow-Settings-Revision", String(saved.revision));
+    return res.json(success({ ...u.multiTenant.userSettings(saved.settings, false, true), multiTenantEnabled: false, helloCompleted: true }));
+  }
   const settings = u.conf.get("settings", {});
   if (res.locals.multiTenantWeb === true && user?.role === "admin") {
     return res.json(success({ ...u.multiTenant.userSettings(settings, true), multiTenantEnabled: u.multiTenant.isEnabled() }));

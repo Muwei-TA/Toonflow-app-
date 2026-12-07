@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { lstat, mkdir, opendir, readFile, realpath, rm, unlink } from "@toonflow/file";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
+import { localIdentityContext } from "@/utils/localAuth/context";
 import conf from "@/utils/conf";
 import { isWithin, lockWorkspaceFiles, protectWorkspaceRoot, renameWorkspaceFile, resolveWorkspacePath, writeWorkspaceFile } from "@/utils/workspace/files";
 import { mentionAssetType, type MentionAsset, type MentionQuery } from "@/agent/mentionSources";
@@ -11,6 +12,7 @@ type AssetSearch = { key: string; directory: string; offset: number; touched: nu
 const assetSearches = new Map<string, AssetSearch>();
 
 export async function getAssetsDirectory() {
+  if (localIdentityContext.getStore()?.role === "user") throw Object.assign(new Error("仅本地管理员可执行此操作"), { status: 403 });
   const directory = join(dirname(conf.path), "assets");
   try { return await realpath(directory); }
   catch (error) {

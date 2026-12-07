@@ -1,8 +1,8 @@
 import type { BillingCredit, BillingReleaseMetadata, BillingSettlement, BillingSnapshot, BillingUsage } from "@toonflow/multi-tenant-billing/config";
-import type { ManagedModelProvider, ModelPrice, ModelProvider, ModelRoute } from "@toonflow/multi-tenant-models/config";
+import type { ManagedModelProvider, ModelPrice, ModelProvider, ModelRoute, StoredModelRoute } from "@toonflow/multi-tenant-models/config";
 
 export type ModelType = ModelRoute["type"];
-export type ModelExecution<T = unknown> = { route: ModelRoute; revision: number; upstream: T; legacyFormat?: true };
+export type ModelExecution<T = unknown> = { route: StoredModelRoute; revision: number; upstream: T; legacyFormat?: true };
 export type ModelActor = { id: string; role: "user" | "admin" };
 export type ModelRequestContext = {
   actor: ModelActor | null;
@@ -37,31 +37,27 @@ export type ModelFinalization = BillingSettlement | { status: "held" };
 export type ModelRunFailure = Error & { billing?: ModelFinalization; status?: number; code?: string };
 export type ModelMap = { [K in ModelType]: unknown };
 
-export type ModelCatalogResources<Cloud> = { cloud: Cloud | null; providers: ModelProvider[] };
-export type ModelExecutionResources<Cloud> = { cloud(): Promise<Cloud>; providers(): Promise<ModelProvider[]> };
+export type ModelCatalogResources = { providers: ModelProvider[] };
+export type ModelExecutionResources = { providers(): Promise<ModelProvider[]> };
 
-export interface ModelSource<T, Cloud extends Record<string, unknown>> {
-  available(type: ModelType, resources: ModelCatalogResources<Cloud>): Promise<AvailableModel[]>;
-  resolve(route: ModelRoute, resources: ModelExecutionResources<Cloud>): Promise<T>;
+export interface ModelSource<T> {
+  available(type: ModelType, resources: ModelCatalogResources): Promise<AvailableModel[]>;
+  resolve(route: ModelRoute, resources: ModelExecutionResources): Promise<T>;
 }
 
-export interface ModelAdapter<T, Public, Cloud extends Record<string, unknown>> {
-  sources: Record<ModelRoute["target"], ModelSource<T, Cloud>>;
-  restore(value: unknown, route: ModelRoute): T;
+export interface ModelAdapter<T, Public> {
+  sources: Record<ModelRoute["target"], ModelSource<T>>;
+  restore(value: unknown, route: StoredModelRoute): T;
   publicModel(execution: ModelExecution<T>): Public;
   validate(execution: ModelExecution<T>, request: unknown): void;
   maximumUsage(execution: ModelExecution<T>, request: unknown): BillingUsage;
   restoreLegacy?(value: unknown): ModelExecution<T> | undefined;
 }
 
-export type ModelGatewayOptions<Upstreams extends ModelMap, Catalogs extends ModelMap, Cloud extends Record<string, unknown>> = {
+export type ModelGatewayOptions<Upstreams extends ModelMap, Catalogs extends ModelMap> = {
   enabled(): boolean;
   formatPrice(price: ModelPrice): string;
-  adapters: { [K in ModelType]: ModelAdapter<Upstreams[K], Catalogs[K], Cloud> };
-  cloud: {
-    parse(value: unknown): Cloud;
-    load(token: string, signal?: AbortSignal): Promise<Cloud>;
-  };
+  adapters: { [K in ModelType]: ModelAdapter<Upstreams[K], Catalogs[K]> };
   providers: {
     legacy(): Promise<ModelProvider[]>;
     normalize(providers: ModelProvider[]): Promise<ModelProvider[]> | ModelProvider[];

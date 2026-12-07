@@ -75,8 +75,8 @@ export default {
     },
   },
   release: {
-    // ACT: 构建基线和补丁固定取 GitHub；客户端更新源由设置单独控制，默认官方源。
-    baseUrl: `${process.env.GITHUB_SERVER_URL || "https://github.com"}/${process.env.GITHUB_REPOSITORY || "HBAI-Ltd/Toonflow-app"}/releases/latest/download`,
+    // ACT: 私有化发布通过 TOONFLOW_UPDATE_BASE_URL 指定自定义更新目录，不默认指向外部官方源。
+    baseUrl: process.env.TOONFLOW_UPDATE_BASE_URL || "",
     // ACT: 常规构建不访问更新服务器；release:desktop 显式开启增量构建。
     generatePatch: process.env.generateUpdatePatch === "1",
   },

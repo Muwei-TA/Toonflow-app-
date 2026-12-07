@@ -2,7 +2,7 @@
 name: workflow
 description: 把想法、小说、剧本或领导交办的任务做成视频。用于从零开始或继续已有项目；用户只要有想法、只有故事文本、只有剧本、或只有一条任务指令时都适用。先定处置（任务/想法/小说/剧本），对齐中定类型；风格用一段固定文字锁定，可选出图确认。以引导的方式带着用户往前走，用选项、例子、复述让他自己讲出来，不用开放问题盘问。纯对话、只讨论技能本身时不启动制作。
 metadata:
- version: "4.2.0"
+ version: "4.2.1"
  displayName: 视频制作工作流
  author: Toonflow
  github: https://github.com/HBAI-Ltd/Toonflow-app

@@ -26,16 +26,16 @@ const sources = new WeakMap<MarketPlugin, { query: PluginsParams; token: string;
 
 async function queryMarket(query: PluginsParams, token: string, signal?: AbortSignal) {
   signal?.throwIfAborted();
-  if (!token || u.ai.getAccountToken() !== token) throw new Error(t`账号已变更或未登录，请重新登录`);
+  if (!token || u.channel.getPluginMarketToken() !== token) throw new Error(t`插件市场认证已变更或未登录，请先在插件市场完成认证`);
   const result = await u.channel.getChannel().getPlugins(query, { token, signal });
   signal?.throwIfAborted();
-  if (u.ai.getAccountToken() !== token) throw new Error(t`账号已变更，请刷新后重试`);
+  if (u.channel.getPluginMarketToken() !== token) throw new Error(t`插件市场认证已变更，请刷新后重试`);
   return result;
 }
 
 export async function searchPluginMarket(input: unknown, signal?: AbortSignal) {
   const query = searchPluginMarketSchema.parse(input);
-  const token = u.ai.getAccountToken();
+  const token = u.channel.getPluginMarketToken();
   const { list, total } = await queryMarket(query, token, signal);
   const expiresAt = Date.now() + 10 * 60_000;
   const results = list.filter(item => item.state === 1 && item.fileName && item.link).map(item => {
@@ -52,7 +52,7 @@ export async function searchPluginMarket(input: unknown, signal?: AbortSignal) {
 function selectedSource(plugin: MarketPlugin) {
   const source = sources.get(plugin);
   if (!source || source.expiresAt <= Date.now()) throw new Error(t`分页已失效，请重新搜索`);
-  if (source.token !== u.ai.getAccountToken()) throw new Error(t`账号已变更，请刷新后重试`);
+  if (source.token !== u.channel.getPluginMarketToken()) throw new Error(t`插件市场认证已变更，请刷新后重试`);
   return source;
 }
 
@@ -92,8 +92,8 @@ export async function installMarketPlugin(plugin: MarketPlugin, signal?: AbortSi
     throw new Error(t`分页已失效，请重新搜索`);
   }
   const account = new AbortController();
-  const unsubscribe = u.conf.onDidChange("settings.toonflowAccount.token", () => {
-    if (u.ai.getAccountToken() !== source.token) account.abort(new Error(t`账号已变更，请刷新后重试`));
+  const unsubscribe = u.conf.onDidChange("settings.pluginMarketAuth.token", () => {
+    if (u.channel.getPluginMarketToken() !== source.token) account.abort(new Error(t`插件市场认证已变更，请刷新后重试`));
   });
   try {
     selectedSource(plugin);

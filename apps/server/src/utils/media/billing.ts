@@ -41,8 +41,7 @@ const prices = new Map<string, { expires: number; value: Promise<ProviderPrice |
 const accountSecret = randomBytes(32);
 
 function accountId(provider: RuntimeProvider) {
-  const data = JSON.stringify({ id: provider.id, config: provider.config,
-    sourceRevision: provider.id === "toonflow" ? provider.sourceRevision : undefined }, (_key, value) => value && typeof value === "object" && !Array.isArray(value)
+  const data = JSON.stringify({ id: provider.id, config: provider.config }, (_key, value) => value && typeof value === "object" && !Array.isArray(value)
     ? Object.fromEntries(Object.entries(value).sort(([left], [right]) => left.localeCompare(right))) : value);
   return createHmac("sha256", accountSecret).update(data).digest("hex");
 }

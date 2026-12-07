@@ -17,7 +17,7 @@ export const modelPriceSchema = z.discriminatedUnion("mode", [
   z.strictObject({ mode: z.literal("perSecond"), currency: currencySchema, amount: modelAmountSchema }),
 ]);
 
-export const modelRouteSchema = z.strictObject({
+export const storedModelRouteSchema = z.strictObject({
   id: z.uuid(),
   publicId: publicModelIdSchema.optional(),
   label: z.string().trim().min(1).max(128),
@@ -33,6 +33,9 @@ export const modelRouteSchema = z.strictObject({
     : route.type === "video" ? price.mode !== "perMillionTokens" : price.mode === "perRequest"),
 "文本模型须按百万 Token 计价，图片与音频须按次计价，视频可按次或按秒计价");
 
+export type StoredModelRoute = z.infer<typeof storedModelRouteSchema>;
+export const modelRouteSchema = storedModelRouteSchema.safeExtend({ target: z.literal("backend") });
+
 export const modelRoutesSchema = z.array(modelRouteSchema).max(500)
   .refine(routes => new Set(routes.map(route => route.id)).size === routes.length, "模型路由 ID 不能重复")
   .refine(routes => {
@@ -47,7 +50,7 @@ export const modelRoutesSchema = z.array(modelRouteSchema).max(500)
 export const modelRoutingRevisionSchema = z.number().int().min(0).max(2147483646);
 export type ModelPrice = z.infer<typeof modelPriceSchema>;
 export type ModelRoute = z.infer<typeof modelRouteSchema>;
-export type ModelRoutingSnapshot = { routes: ModelRoute[]; revision: number; cloudConfigured: boolean };
+export type ModelRoutingSnapshot = { routes: ModelRoute[]; revision: number };
 
 export function getPublicModelId(route: Pick<ModelRoute, "id" | "publicId">) {
   return route.publicId ?? route.id;
@@ -71,4 +74,4 @@ export type ManagedModelProvider = ModelProvider & {
   icon?: string;
   readme?: string;
 };
-export type ProviderConfigurationSnapshot = { providers: ManagedModelProvider[]; revision: number; cloudConfigured: boolean };
+export type ProviderConfigurationSnapshot = { providers: ManagedModelProvider[]; revision: number };

@@ -150,8 +150,7 @@
   <a href="https://github.com/HBAI-Ltd/Toonflow-app/releases">İndir</a> ·
   <a href="https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf">Kullanıcı Kılavuzu</a> ·
   <a href="https://api.toonflow.net/console/plugIn">Eklenti Pazarı</a> ·
-  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">Geliştirici Belgeleri</a> ·
-  <a href="https://api.toonflow.net/">Resmî Model Platformu</a>
+  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">Geliştirici Belgeleri</a>
 </p>
 
 <p align="center">
@@ -234,7 +233,7 @@ Toonflow açık kaynak projesini destekleyen aşağıdaki iş ortaklarına teşe
 
 **Ücretsiz mi?** MIT lisanslı, kendi sunucunuzda ücretsiz; üçüncü taraf model API'leri ücretli olabilir.
 
-**Hangi modeller?** Seedance, Seedream, MiniMax, Wan ve diğerleri yerleşik; üçüncü taraf API, yerel LLM ve ComfyUI da bağlanabilir. [Kullanım kılavuzu](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf) sayfasına bakın.
+**Hangi modeller?** Kullanılabilir modeller yapılandırdığınız sağlayıcılara bağlıdır. Üçüncü taraf API’lerini, yerel LLM’leri ve ComfyUI’yi bağlayabilirsiniz. [Kullanım kılavuzu](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf)
 
 **Hangi platformlar?** Windows, macOS, Linux, Android ile Docker ve sunucu.
 
@@ -479,7 +478,7 @@ bun run start:server
 
 ### 4.4 Erişim ve Veriler
 
-- Hizmet şu anda sabit `3000` portunu kullanır. Web arayüzünde ve API’de ayrı bir oturum açma doğrulaması yoktur. Sunucu kurulumlarında güvenlik duvarı veya güvenlik grubu kullanarak `3000` portuna erişimi kısıtlayın. İnternetten herkese açık erişim için kimlik doğrulama sağlayan bir ters vekil gerekir.
+- Yerel bir hesapla oturum açın. İlk yöneticiyi sunucu işleminin geri döngü adresi üzerinden oluşturun (varsayılan port `3000`). Sunucu kurulumlarında güvenlik duvarı veya güvenlik grubu kullanarak `3000` portuna erişimi kısıtlayın. İnternetten herkese açık erişim için kimlik doğrulama sağlayan bir ters vekil gerekir.
 - Kişisel uzaktan erişim için kendi bilgisayarınızda `ssh -N -L 3000:127.0.0.1:3000 username@server-address` komutunu çalıştırın. Bağlantıyı açık tutun ve `http://127.0.0.1:3000` adresine gidin. Sunucunun `3000` portunu internete açmanız gerekmez.
 - Doğrudan kurulumda ayarlar, eklentiler ve çalışma alanları varsayılan olarak deponun `data/` dizininde saklanır. Docker’da ise veri birimi içindeki `/app/data/` konumunda bulunurlar. Taşıma veya yedekleme sırasında dizinin tamamını koruyun. Sayfayı açtıktan sonra sunucu çalışma alanında `myProject` dizinini seçin. Ek projeler için ilgili `workspaces/` dizini altında alt dizinler oluşturun.
 - Her iki kurulum yöntemi de sistem FFmpeg’ini içerir. Model hizmetlerine ait API anahtarlarını yine de arayüzden yapılandırmanız gerekir.

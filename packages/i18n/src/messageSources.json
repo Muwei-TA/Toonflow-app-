@@ -60,7 +60,8 @@
   ],
   "加载中…": [
     "apps/web/src/components/agent/automationDialog.vue",
-    "apps/web/src/components/settings/panels/pluginMarket/modelInstallDialog.vue"
+    "apps/web/src/components/settings/panels/pluginMarket/modelInstallDialog.vue",
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
   ],
   "暂无自动化任务": [
     "apps/web/src/components/agent/automationDialog.vue"
@@ -152,7 +153,8 @@
     "apps/web/src/pages/workspace/panels/canvas/components/assetMenuItems.vue",
     "apps/web/src/pages/workspace/panels/canvas/components/canvasMenu.vue",
     "apps/web/src/pages/workspace/panels/canvas/components/selectionToolbar.vue",
-    "apps/web/src/pages/workspace/panels/document/components/fileTree.vue"
+    "apps/web/src/pages/workspace/panels/document/components/fileTree.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "任务名称": [
     "apps/web/src/components/agent/automationDialog.vue"
@@ -265,7 +267,8 @@
     "packages/multiTenant/adminWeb/pages/sourceMapping.vue",
     "packages/multiTenant/adminWeb/pages/users.vue",
     "packages/providerWeb/modelEditorDialog.vue",
-    "packages/providerWeb/providerEditor.vue"
+    "packages/providerWeb/providerEditor.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "返回": [
     "apps/web/src/components/agent/automationDialog.vue",
@@ -324,7 +327,8 @@
     "apps/web/src/pages/home/pages/explore/index.vue",
     "apps/web/src/pages/workspace/panels/document/components/extView.vue",
     "apps/server/src/remoteConnection.ts",
-    "packages/providerWeb/providerEditor.vue"
+    "packages/providerWeb/providerEditor.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "仅一次": [
     "apps/web/src/components/agent/automationDialog.vue"
@@ -1789,7 +1793,8 @@
   "账号": [
     "apps/web/src/components/settings/index.vue",
     "packages/multiTenant/adminWeb/pages/users.vue",
-    "packages/multiTenant/userWeb/index.vue"
+    "packages/multiTenant/userWeb/index.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "请选择非空且不超过 20 MB 的插件文件": [
     "apps/web/src/components/settings/installPluginFile.ts"
@@ -2071,7 +2076,8 @@
     "apps/server/src/utils/channel/toonflow.ts"
   ],
   "新密码": [
-    "apps/web/src/components/settings/panels/account/forgotPasswordDialog.vue"
+    "apps/web/src/components/settings/panels/account/forgotPasswordDialog.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "新密码至少 6 位": [
     "apps/web/src/components/settings/panels/account/forgotPasswordDialog.vue",
@@ -2085,7 +2091,8 @@
     "apps/web/src/components/settings/panels/account/index.vue",
     "apps/web/src/components/settings/panels/multiTenant/index.vue",
     "packages/multiTenant/adminWeb/pages/users.vue",
-    "packages/multiTenant/userWeb/index.vue"
+    "packages/multiTenant/userWeb/index.vue",
+    "apps/web/src/components/localAuthGate.vue"
   ],
   "两次输入的密码不一致": [
     "apps/web/src/components/settings/panels/account/forgotPasswordDialog.vue",
@@ -2094,10 +2101,13 @@
     "apps/server/src/routes/channel/user/forgotPassword.ts",
     "apps/server/src/utils/channel/toonflow.ts",
     "packages/multiTenant/adminWeb/pages/users.vue",
-    "packages/multiTenant/userWeb/index.vue"
+    "packages/multiTenant/userWeb/index.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue",
+    "apps/web/src/components/localAuthGate.vue"
   ],
   "请再次输入新密码": [
-    "apps/web/src/components/settings/panels/account/forgotPasswordDialog.vue"
+    "apps/web/src/components/settings/panels/account/forgotPasswordDialog.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "重置密码": [
     "apps/web/src/components/settings/panels/account/forgotPasswordDialog.vue",
@@ -2107,7 +2117,8 @@
     "apps/web/src/components/settings/panels/account/forgotPasswordDialog.vue"
   ],
   "重置密码失败": [
-    "apps/web/src/components/settings/panels/account/forgotPasswordDialog.vue"
+    "apps/web/src/components/settings/panels/account/forgotPasswordDialog.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "当前账户": [
     "apps/web/src/components/settings/panels/account/index.vue"
@@ -2121,7 +2132,8 @@
   "退出登录": [
     "apps/web/src/components/settings/panels/account/index.vue",
     "apps/web/src/pages/home/homeAccount.vue",
-    "packages/multiTenant/userWeb/account.vue"
+    "packages/multiTenant/userWeb/account.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "账号页面": [
     "apps/web/src/components/settings/panels/account/index.vue"
@@ -2176,32 +2188,38 @@
     "apps/web/src/components/settings/panels/account/index.vue"
   ],
   "登录或注册": [
-    "apps/web/src/components/settings/panels/account/index.vue"
+    "apps/web/src/components/settings/panels/account/index.vue",
+    "apps/web/src/components/localAuthGate.vue"
   ],
   "手机号或邮箱": [
     "apps/web/src/components/settings/panels/account/index.vue"
   ],
   "请输入手机号或邮箱": [
     "apps/web/src/components/settings/panels/account/index.vue",
-    "apps/server/src/utils/channel/toonflow.ts"
+    "apps/server/src/utils/channel/toonflow.ts",
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
   ],
   "密码": [
     "apps/web/src/components/settings/panels/account/index.vue",
     "packages/multiTenant/adminWeb/pages/users.vue",
-    "packages/multiTenant/userWeb/index.vue"
+    "packages/multiTenant/userWeb/index.vue",
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
   ],
   "请输入密码": [
     "apps/web/src/components/settings/panels/account/index.vue",
-    "apps/server/src/utils/channel/toonflow.ts"
+    "apps/server/src/utils/channel/toonflow.ts",
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
   ],
   "图形验证码": [
-    "apps/web/src/components/settings/panels/account/index.vue"
+    "apps/web/src/components/settings/panels/account/index.vue",
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
   ],
   "请输入计算结果": [
     "apps/web/src/components/settings/panels/account/index.vue"
   ],
   "刷新图形验证码": [
-    "apps/web/src/components/settings/panels/account/index.vue"
+    "apps/web/src/components/settings/panels/account/index.vue",
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
   ],
   "获取验证码": [
     "apps/web/src/components/settings/panels/account/index.vue",
@@ -2211,7 +2229,8 @@
     "apps/web/src/components/settings/panels/account/index.vue",
     "apps/web/src/pages/home/homeAccount.vue",
     "packages/multiTenant/adminWeb/index.vue",
-    "packages/multiTenant/userWeb/index.vue"
+    "packages/multiTenant/userWeb/index.vue",
+    "apps/web/src/components/localAuthGate.vue"
   ],
   "昵称": [
     "apps/web/src/components/settings/panels/account/index.vue"
@@ -2221,7 +2240,8 @@
     "apps/server/src/utils/channel/toonflow.ts"
   ],
   "请再次输入密码": [
-    "apps/web/src/components/settings/panels/account/index.vue"
+    "apps/web/src/components/settings/panels/account/index.vue",
+    "apps/web/src/components/localAuthGate.vue"
   ],
   "注册": [
     "apps/web/src/components/settings/panels/account/index.vue",
@@ -2273,7 +2293,8 @@
     "apps/web/src/components/settings/panels/account/index.vue"
   ],
   "登录成功": [
-    "apps/web/src/components/settings/panels/account/index.vue"
+    "apps/web/src/components/settings/panels/account/index.vue",
+    "apps/server/src/routes/auth/login.ts"
   ],
   "登录失败": [
     "apps/web/src/components/settings/panels/account/index.vue",
@@ -2288,11 +2309,13 @@
   ],
   "已退出登录": [
     "apps/web/src/components/settings/panels/account/index.vue",
-    "apps/web/src/pages/home/homeAccount.vue"
+    "apps/web/src/pages/home/homeAccount.vue",
+    "apps/server/src/routes/auth/logout.ts"
   ],
   "退出登录失败": [
     "apps/web/src/components/settings/panels/account/index.vue",
-    "apps/web/src/pages/home/homeAccount.vue"
+    "apps/web/src/pages/home/homeAccount.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "模型分类": [
     "apps/web/src/components/settings/panels/account/modelCatalog.vue"
@@ -2454,7 +2477,8 @@
     "apps/web/src/components/settings/panels/account/wallet.vue",
     "packages/multiTenant/adminWeb/pages/models.vue",
     "packages/multiTenant/adminWeb/pages/users.vue",
-    "packages/multiTenant/userWeb/account.vue"
+    "packages/multiTenant/userWeb/account.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "操作": [
     "apps/web/src/components/settings/panels/account/subAccounts.vue",
@@ -2463,7 +2487,8 @@
     "packages/multiTenant/adminWeb/pages/prices.vue",
     "packages/multiTenant/adminWeb/pages/providers.vue",
     "packages/multiTenant/adminWeb/pages/users.vue",
-    "packages/providerWeb/providerEditor.vue"
+    "packages/providerWeb/providerEditor.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "删除凭证 {0}": [
     "apps/web/src/components/settings/panels/account/subAccounts.vue"
@@ -2497,7 +2522,8 @@
     "apps/web/src/pages/workspace/panels/canvas/components/assetBrowser.vue",
     "apps/web/src/pages/workspace/panels/canvas/components/assetLibrary.vue",
     "apps/web/src/pages/workspace/panels/document/components/fileTree.vue",
-    "packages/multiTenant/adminWeb/pages/users.vue"
+    "packages/multiTenant/adminWeb/pages/users.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "限额": [
     "apps/web/src/components/settings/panels/account/subAccounts.vue"
@@ -2519,7 +2545,8 @@
     "apps/web/src/components/settings/panels/account/subAccounts.vue",
     "apps/web/src/components/settings/panels/mediaModel/providerCostFields.vue",
     "packages/multiTenant/adminWeb/pages/models.vue",
-    "packages/multiTenant/adminWeb/pages/users.vue"
+    "packages/multiTenant/adminWeb/pages/users.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "停用": [
     "apps/web/src/components/settings/panels/account/subAccounts.vue",
@@ -3308,7 +3335,8 @@
     "apps/web/src/components/settings/panels/deviceLink/index.vue"
   ],
   "连接设置": [
-    "apps/web/src/components/settings/panels/deviceLink/index.vue"
+    "apps/web/src/components/settings/panels/deviceLink/index.vue",
+    "apps/web/src/components/settings/panels/mediaModel/comfyConnection.vue"
   ],
   "同一 Wi-Fi": [
     "apps/web/src/components/settings/panels/deviceLink/index.vue"
@@ -4323,7 +4351,8 @@
     "apps/web/src/components/settings/panels/mediaModel/addCustomProviderDialog.vue",
     "apps/web/src/components/settings/panels/mediaModel/editProviderDialog.vue",
     "apps/web/src/components/settings/panels/personalization/index.vue",
-    "apps/web/src/components/settings/panels/pluginMarket/pluginConfigDialog.vue"
+    "apps/web/src/components/settings/panels/pluginMarket/pluginConfigDialog.vue",
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
   ],
   "添加失败，请重试": [
     "apps/web/src/components/settings/panels/mediaModel/addCustomProviderDialog.vue"
@@ -5259,7 +5288,8 @@
     "apps/web/src/components/settings/panels/pluginMarket/index.vue",
     "apps/web/src/components/settings/panels/pluginMarket/mcpServers.vue",
     "packages/multiTenant/adminWeb/pages/models.vue",
-    "packages/multiTenant/adminWeb/pages/users.vue"
+    "packages/multiTenant/adminWeb/pages/users.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "已启用": [
     "apps/web/src/components/settings/panels/pluginMarket/index.vue",
@@ -5646,6 +5676,7 @@
     "packages/mcp/src/client.ts"
   ],
   "请输入有效的 HTTP 或 HTTPS 服务地址": [
+    "apps/server/src/utils/media/comfyUi.ts",
     "apps/web/src/components/settings/panels/pluginMarket/mcpServers.vue"
   ],
   "保存 MCP 服务失败": [
@@ -6656,7 +6687,8 @@
     "apps/web/src/components/videoPlayer.vue"
   ],
   "正常": [
-    "apps/web/src/components/videoPlayer.vue"
+    "apps/web/src/components/videoPlayer.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "打开": [
     "apps/web/src/components/videoPlayer.vue",
@@ -7238,7 +7270,8 @@
     "apps/web/src/pages/home/homeAccount.vue"
   ],
   "未登录": [
-    "apps/web/src/pages/home/homeAccount.vue"
+    "apps/web/src/pages/home/homeAccount.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "距离结束 {0} 天 {1} 小时 {2} 分": [
     "apps/web/src/pages/home/homeAdvertisement.vue"
@@ -8524,6 +8557,7 @@
     "apps/web/src/pages/workspace/panels/canvas/index.vue"
   ],
   "断开连接": [
+    "apps/web/src/components/settings/panels/mediaModel/comfyConnection.vue",
     "apps/web/src/pages/workspace/panels/canvas/index.vue"
   ],
   "素材节点已移除，请重新选择": [
@@ -10691,7 +10725,8 @@
     "apps/server/src/utils/channel/toonflow.ts"
   ],
   "请输入图形验证码": [
-    "apps/server/src/utils/channel/toonflow.ts"
+    "apps/server/src/utils/channel/toonflow.ts",
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
   ],
   "请先获取图形验证码": [
     "apps/server/src/utils/channel/toonflow.ts"
@@ -12426,7 +12461,8 @@
     "apps/server/src/utils/multiTenant/providerAdapters.ts"
   ],
   "请求路径无效": [
-    "apps/server/src/utils/multiTenant/runtime.ts"
+    "apps/server/src/utils/multiTenant/runtime.ts",
+    "apps/server/src/utils/localAuth/index.ts"
   ],
   "多租户服务尚未初始化": [
     "apps/server/src/utils/multiTenant/runtime.ts"
@@ -13861,7 +13897,8 @@
   ],
   "禁用": [
     "packages/multiTenant/adminWeb/pages/models.vue",
-    "packages/multiTenant/adminWeb/pages/users.vue"
+    "packages/multiTenant/adminWeb/pages/users.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "编辑模型路由": [
     "packages/multiTenant/adminWeb/pages/models.vue"
@@ -13938,7 +13975,8 @@
     "packages/multiTenant/adminWeb/pages/models.vue"
   ],
   "前往配置": [
-    "packages/multiTenant/adminWeb/pages/overview.vue"
+    "packages/multiTenant/adminWeb/pages/overview.vue",
+    "apps/web/src/components/settings/panels/about/index.vue"
   ],
   "通过此地址登录或注册 Toonflow。": [
     "packages/multiTenant/adminWeb/pages/overview.vue"
@@ -14098,7 +14136,8 @@
     "packages/multiTenant/adminWeb/pages/users.vue"
   ],
   "最近登录": [
-    "packages/multiTenant/adminWeb/pages/users.vue"
+    "packages/multiTenant/adminWeb/pages/users.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
   ],
   "重置密码后，该账号需要重新登录。": [
     "packages/multiTenant/adminWeb/pages/users.vue"
@@ -14186,7 +14225,8 @@
     "packages/multiTenant/adminWeb/pages/users.vue"
   ],
   "密码已重置": [
-    "packages/multiTenant/adminWeb/pages/users.vue"
+    "packages/multiTenant/adminWeb/pages/users.vue",
+    "apps/server/src/routes/auth/users/resetPassword.ts"
   ],
   "账号已创建": [
     "packages/multiTenant/adminWeb/pages/users.vue"
@@ -14247,10 +14287,12 @@
   ],
   "账号不存在": [
     "packages/multiTenant/auth/index.ts",
-    "packages/multiTenant/billing/index.ts"
+    "packages/multiTenant/billing/index.ts",
+    "apps/server/src/utils/localAuth/index.ts"
   ],
   "账号或密码错误": [
-    "packages/multiTenant/auth/index.ts"
+    "packages/multiTenant/auth/index.ts",
+    "apps/server/src/utils/localAuth/index.ts"
   ],
   "设置内容过大": [
     "packages/multiTenant/auth/index.ts"
@@ -14446,7 +14488,8 @@
     "packages/multiTenant/userWeb/account.vue"
   ],
   "注册账号": [
-    "packages/multiTenant/userWeb/index.vue"
+    "packages/multiTenant/userWeb/index.vue",
+    "apps/web/src/components/localAuthGate.vue"
   ],
   "返回登录": [
     "packages/multiTenant/userWeb/index.vue"
@@ -14597,5 +14640,473 @@
   ],
   "请填写接口地址": [
     "packages/providerWeb/providerEditor.vue"
+  ],
+  "请从您的私有更新源获取适合当前系统的完整安装包，关闭客户端后重新安装。": [
+    "apps/web/src/App.vue"
+  ],
+  "本地账号": [
+    "apps/web/src/pages/home/homeAccount.vue",
+    "apps/web/src/components/settings/index.vue"
+  ],
+  "本地管理员": [
+    "apps/web/src/pages/home/homeAccount.vue",
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "配置第三方模型供应商即可开始创作，也可以先跳过，进入后再在设置中配置。": [
+    "apps/web/src/pages/hello/index.vue"
+  ],
+  "稍后配置，直接进入": [
+    "apps/web/src/pages/hello/index.vue"
+  ],
+  "市场已连接：{0}": [
+    "apps/web/src/components/settings/panels/pluginMarket/index.vue"
+  ],
+  "官方市场已连接": [
+    "apps/web/src/components/settings/panels/pluginMarket/index.vue"
+  ],
+  "连接官方市场": [
+    "apps/web/src/components/settings/panels/pluginMarket/index.vue"
+  ],
+  "请先点击右上角「连接官方市场」完成认证": [
+    "apps/web/src/components/settings/panels/pluginMarket/index.vue"
+  ],
+  "官方插件市场需要官方访问凭证；点击下方按钮即可仅针对插件市场完成认证（不会启用充值、广告或云端模型）。": [
+    "apps/web/src/components/settings/panels/pluginMarket/index.vue"
+  ],
+  "官方插件市场认证已失效，请点击右上角重新连接官方市场": [
+    "apps/web/src/components/settings/panels/pluginMarket/index.vue"
+  ],
+  "请先在插件市场完成官方市场认证": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketUpload.ts",
+    "apps/server/src/utils/channel/toonflow.ts"
+  ],
+  "插件市场认证已变更，请确认后重新提交": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketUpload.ts"
+  ],
+  "官方插件市场认证": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "此认证仅用于浏览、收藏、安装和上传官方插件市场，不会启用官方充值、钱包、广告或云端模型服务。": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "当前已连接官方插件市场": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "账号：{0}": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "已配置自定义 Bearer Token": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "断开认证": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "认证方式": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "官方账号（手机号或邮箱）": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "请输入官方市场账号": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "请输入右侧验证码": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "点击刷新验证码": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "点击获取": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "登录并连接插件市场": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "官方市场 Bearer Token": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "请粘贴官方插件市场访问 Token（无需包含 Bearer 前缀）": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "备注名称（可选）": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "例如：个人市场账号": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "保存 Token 并连接": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "官方账号登录": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "手动填写 Token": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "获取图形验证码失败，请重试": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "已连接官方插件市场": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "登录失败，请重试": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "请输入有效的 Bearer Token": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "官方插件市场 Token 已保存": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "已断开官方插件市场认证": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "断开认证失败，请重试": [
+    "apps/web/src/components/settings/panels/pluginMarket/marketAuthDialog.vue"
+  ],
+  "普通用户": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "账号凭证与登录会话仅保存在本机数据库，不上传或依赖任何外部官方服务。": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "修改密码": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "当前密码": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "请输入当前密码": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "至少 8 位字符": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "确认新密码": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "保存新密码": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "本地用户管理": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "允许自主注册": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "新建用户": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "暂无本地用户": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "角色": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "管理员": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "设为普通": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "设为管理员": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "改密": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "确定删除账号“{0}”吗？": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "新建本地用户": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "账号名称": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue",
+    "apps/web/src/components/localAuthGate.vue"
+  ],
+  "请输入账号名称": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue",
+    "apps/web/src/components/localAuthGate.vue",
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "初始密码": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "重置密码：{0}": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "确认重置": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "请输入正确的当前密码": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "新密码长度需为 8 至 128 位": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "新密码不能与当前密码相同": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue",
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "两次输入的新密码不一致": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "密码已更新，其他设备会话已自动失效": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "修改密码失败": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "加载用户列表失败": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "已开启本地自主注册": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "已关闭本地自主注册": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "更新注册设置失败": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "请输入有效的账号名称（1-64 个非空白字符）": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "初始密码长度需为 8 至 128 位": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "本地用户已创建": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "创建用户失败": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "已禁用该账号": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "已启用该账号": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "更新账号状态失败": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "角色已更新": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "更新角色失败": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "密码已重置，该账号原有会话已失效": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "账号已删除": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "删除账号失败": [
+    "apps/web/src/components/settings/panels/localAccount/index.vue"
+  ],
+  "私有更新源：": [
+    "apps/web/src/components/settings/panels/about/index.vue"
+  ],
+  "当前为离线本地模式，如需自动检查更新，请在「开发者选项」中配置私有更新源地址。": [
+    "apps/web/src/components/settings/panels/about/index.vue"
+  ],
+  "请从私有发布源下载适合当前系统的完整安装包，关闭客户端后重新安装。": [
+    "apps/web/src/components/settings/panels/about/index.vue"
+  ],
+  "私有化部署": [
+    "apps/web/src/components/settings/panels/about/index.vue"
+  ],
+  "完全本地运行": [
+    "apps/web/src/components/settings/panels/about/index.vue"
+  ],
+  "所有数据、账号会话与模型密钥均保存在本地服务中，不连接官方云服务、不收集遥测数据。": [
+    "apps/web/src/components/settings/panels/about/index.vue"
+  ],
+  "登录密码": [
+    "apps/web/src/components/localAuthGate.vue"
+  ],
+  "请输入至少 8 位密码": [
+    "apps/web/src/components/localAuthGate.vue"
+  ],
+  "© {0} Toonflow · 本地私有化服务": [
+    "apps/web/src/components/localAuthGate.vue"
+  ],
+  "本地登录": [
+    "apps/web/src/components/localAuthGate.vue"
+  ],
+  "初始化本地管理员": [
+    "apps/web/src/components/localAuthGate.vue"
+  ],
+  "注册本地账号": [
+    "apps/web/src/components/localAuthGate.vue"
+  ],
+  "请在服务主机上创建首个本地管理员账号": [
+    "apps/web/src/components/localAuthGate.vue",
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "首次使用请创建本地管理员账号。所有账号、会话与配置数据仅保存在本机。": [
+    "apps/web/src/components/localAuthGate.vue"
+  ],
+  "创建本地账号后即可直接登录并开始使用。": [
+    "apps/web/src/components/localAuthGate.vue"
+  ],
+  "请使用本地账号登录以访问工作区。": [
+    "apps/web/src/components/localAuthGate.vue"
+  ],
+  "创建管理员并登录": [
+    "apps/web/src/components/localAuthGate.vue"
+  ],
+  "注册并登录": [
+    "apps/web/src/components/localAuthGate.vue"
+  ],
+  "账号名称不能超过 64 个字符": [
+    "apps/web/src/components/localAuthGate.vue",
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "账号名称不能包含空白或控制字符": [
+    "apps/web/src/components/localAuthGate.vue",
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "密码至少需要 8 位字符": [
+    "apps/web/src/components/localAuthGate.vue",
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "密码不能超过 128 位字符": [
+    "apps/web/src/components/localAuthGate.vue",
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "认证失败，请重试": [
+    "apps/web/src/components/localAuthGate.vue"
+  ],
+  "插件市场认证已变更或未登录，请重新认证": [
+    "apps/server/src/lib/channelRequest.ts"
+  ],
+  "插件市场认证已变更，请刷新后重试": [
+    "apps/server/src/lib/channelRequest.ts",
+    "apps/server/src/lib/pluginMarket.ts"
+  ],
+  "插件市场认证已变更或未登录，请先在插件市场完成认证": [
+    "apps/server/src/lib/pluginMarket.ts"
+  ],
+  "仅本地管理员可执行此操作": [
+    "apps/server/src/utils/assets/index.ts",
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "账号名称过长": [
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "多租户模式已启用，请使用多租户账号体系": [
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "本地认证数据库必须是普通文件": [
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "请先登录本地账号": [
+    "apps/server/src/utils/localAuth/index.ts",
+    "apps/server/src/utils/pluginServer/index.ts"
+  ],
+  "设置已在其他标签页更新，请刷新后重试": [
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "本地管理员已初始化，请直接登录": [
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "请先初始化本地管理员账号": [
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "登录尝试次数过多，请稍后重试": [
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "该账号已被禁用，请联系管理员": [
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "当前已关闭本地自主注册，请联系管理员创建账号": [
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "账号已存在，请使用其他名称": [
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "账号不存在或已禁用": [
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "当前密码不正确": [
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "不能禁用或取消当前登录管理员的权限": [
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "至少需要保留一个启用的本地管理员账号": [
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "请使用上方的修改密码表单修改当前账号密码": [
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "不能删除当前登录的管理员账号": [
+    "apps/server/src/utils/localAuth/index.ts"
+  ],
+  "插件市场请求超时，请重试": [
+    "apps/server/src/utils/channel/toonflow.ts"
+  ],
+  "插件市场请求失败（HTTP {0}）": [
+    "apps/server/src/utils/channel/toonflow.ts"
+  ],
+  "插件市场响应格式不正确": [
+    "apps/server/src/utils/channel/toonflow.ts"
+  ],
+  "插件市场请求失败，请检查网络连接": [
+    "apps/server/src/utils/channel/toonflow.ts"
+  ],
+  "插件市场请求失败": [
+    "apps/server/src/utils/channel/toonflow.ts"
+  ],
+  "不能通过 MCP 修改连接凭证、插件市场认证或项目列表": [
+    "apps/server/src/utils/mcp/tools.ts"
+  ],
+  "请先在设置中配置有效的自定义私有更新源地址": [
+    "apps/server/src/utils/desktop/index.ts"
+  ],
+  "注册成功": [
+    "apps/server/src/routes/auth/register.ts"
+  ],
+  "本地管理员账号已创建": [
+    "apps/server/src/routes/auth/setup.ts"
+  ],
+  "密码已修改": [
+    "apps/server/src/routes/auth/changePassword.ts"
+  ],
+  "本地认证设置已保存": [
+    "apps/server/src/routes/auth/settings.ts"
+  ],
+  "本地账号已创建": [
+    "apps/server/src/routes/auth/users/create.ts"
+  ],
+  "本地账号已删除": [
+    "apps/server/src/routes/auth/users/remove.ts"
+  ],
+  "本地账号已更新": [
+    "apps/server/src/routes/auth/users/update.ts"
+  ],
+  "请从私有发布源获取适合当前系统的完整安装包，关闭客户端后重新安装。": [
+    "apps/desktop/src/update/macPkgUpdater.ts"
+  ],
+  "当前没有可用模型，请先配置供应商。": [
+    "packages/multiTenant/adminWeb/pages/models.vue"
+  ],
+  "当前所有业务能力均由本地多租户后端独立处理。": [
+    "packages/multiTenant/adminWeb/pages/sourceMapping.vue"
+  ],
+  "扩展内容": [
+    "packages/multiTenant/adminWeb/pages/sourceMapping.vue"
+  ],
+  "扩展数据源与自定义内容。": [
+    "packages/multiTenant/adminWeb/pages/sourceMapping.vue"
+  ],
+  "连接并发现工作流": [
+    "apps/web/src/components/settings/panels/mediaModel/comfyConnection.vue"
+  ],
+  "此后端尚未保存工作流": [
+    "apps/web/src/components/settings/panels/mediaModel/comfyConnection.vue"
   ]
 }

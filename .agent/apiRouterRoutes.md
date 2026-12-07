@@ -1,10 +1,10 @@
 # 当前 API 路由清单
 
-源码快照：2026-11-05。总流程及开启前后权限见 [API Router 图谱](apiRouterMap.md)。
+源码快照：2026-12-07。总流程及开启前后权限见 [API Router 图谱](apiRouterMap.md)。
 
 ## 清单口径
 
-- [router.ts](../apps/server/src/router.ts) 当前注册 **216 个接口，21 个业务家族**，与 `apps/server/src/routes` 下 216 个 TypeScript 路由文件一一对应。
+- [router.ts](../apps/server/src/router.ts) 当前注册 **215 个接口，24 个业务家族**，与 `apps/server/src/routes` 下 215 个 TypeScript 路由文件一一对应。
 - 下表记录源码显式声明的 HTTP 方法与完整路径；不重复统计 Express 的隐式 HEAD、CORS 预检、尾斜线及大小写兼容。
 - **接口已注册不代表多租户下获准访问。** 入口标记、登录身份、外层权限和接口内校验共同决定结果；不能把本表当作租户权限表。
 - 这是源码静态清单，没有启动服务、调用模型或变更配置。未列上游供应商内部 HTTP 地址、第三方协议的每个 JSON-RPC 方法及运行时插件自定义网络请求。
@@ -13,27 +13,30 @@
 
 | 家族 | 接口数 | 主要职责 |
 | --- | ---: | --- |
-| `/api/agent` | 14 | Agent 会话 |
+| `/api/agent` | 17 | Agent 会话 |
 | `/api/agents` | 9 | 团队与 A2A 配置 |
 | `/api/ai` | 9 | 模型目录、执行、报价和任务 |
 | `/api/assets` | 6 | 全局素材 |
+| `/api/auth` | 12 | 本地账号、会话和用户管理 |
 | `/api/browser` | 2 | 浏览器控制 |
-| `/api/channel` | 37 | Toonflow 渠道业务 |
+| `/api/channel` | 9 | 插件市场与市场认证 |
 | `/api/desktop` | 16 | 桌面原生能力 |
 | `/api/ext` | 6 | 扩展插件 |
 | `/api/ffmpeg` | 6 | FFmpeg |
+| `/api/localModels` | 9 | 本地模型与媒体处理 |
 | `/api/mcp` | 13 | MCP 配置与页面控制 |
 | `/api/media` | 1 | 媒体预览 |
 | `/api/mobileLink` | 6 | 设备互联服务端 |
-| `/api/multiTenant` | 30 | 多租户控制、身份和平台管理 |
+| `/api/multiTenant` | 29 | 多租户控制、身份和平台管理 |
 | `/api/nodes` | 6 | 节点插件 |
 | `/api/plugins` | 2 | 插件开发与导出 |
+| `/api/pluginServer` | 3 | 插件服务连接与消息 |
 | `/api/providers` | 11 | 独立模式供应商 |
-| `/api/settings` | 6 | 设置 |
+| `/api/settings` | 5 | 设置 |
 | `/api/singleAgent` | 5 | 单 Agent |
 | `/api/skills` | 10 | 技能 |
 | `/api/tools` | 7 | 工具插件 |
-| `/api/workspaces` | 14 | 工作区与文件 |
+| `/api/workspaces` | 16 | 工作区与文件 |
 
 ### agent · Agent 会话
 
@@ -41,8 +44,11 @@
 | --- | --- | --- |
 | POST | `/api/agent` | [agent.ts](../apps/server/src/routes/agent.ts) |
 | POST | `/api/agent/answer` | [agent/answer.ts](../apps/server/src/routes/agent/answer.ts) |
+| GET | `/api/agent/automations/list` | [agent/automations/list.ts](../apps/server/src/routes/agent/automations/list.ts) |
+| POST | `/api/agent/automations/update` | [agent/automations/update.ts](../apps/server/src/routes/agent/automations/update.ts) |
 | POST | `/api/agent/branch` | [agent/branch.ts](../apps/server/src/routes/agent/branch.ts) |
 | POST | `/api/agent/canvasResult` | [agent/canvasResult.ts](../apps/server/src/routes/agent/canvasResult.ts) |
+| POST | `/api/agent/command` | [agent/command.ts](../apps/server/src/routes/agent/command.ts) |
 | POST | `/api/agent/create` | [agent/create.ts](../apps/server/src/routes/agent/create.ts) |
 | GET | `/api/agent/get` | [agent/get.ts](../apps/server/src/routes/agent/get.ts) |
 | GET | `/api/agent/list` | [agent/list.ts](../apps/server/src/routes/agent/list.ts) |
@@ -93,6 +99,23 @@
 | POST | `/api/assets/rename` | [assets/rename.ts](../apps/server/src/routes/assets/rename.ts) |
 | PUT | `/api/assets/save` | [assets/save.ts](../apps/server/src/routes/assets/save.ts) |
 
+### auth · 本地账号、会话和用户管理
+
+| 方法 | 完整路径 | 路由源码 |
+| --- | --- | --- |
+| POST | `/api/auth/changePassword` | [auth/changePassword.ts](../apps/server/src/routes/auth/changePassword.ts) |
+| POST | `/api/auth/login` | [auth/login.ts](../apps/server/src/routes/auth/login.ts) |
+| POST | `/api/auth/logout` | [auth/logout.ts](../apps/server/src/routes/auth/logout.ts) |
+| POST | `/api/auth/register` | [auth/register.ts](../apps/server/src/routes/auth/register.ts) |
+| GET | `/api/auth/session` | [auth/session.ts](../apps/server/src/routes/auth/session.ts) |
+| PUT | `/api/auth/settings` | [auth/settings.ts](../apps/server/src/routes/auth/settings.ts) |
+| POST | `/api/auth/setup` | [auth/setup.ts](../apps/server/src/routes/auth/setup.ts) |
+| POST | `/api/auth/users/create` | [auth/users/create.ts](../apps/server/src/routes/auth/users/create.ts) |
+| GET | `/api/auth/users/list` | [auth/users/list.ts](../apps/server/src/routes/auth/users/list.ts) |
+| POST | `/api/auth/users/remove` | [auth/users/remove.ts](../apps/server/src/routes/auth/users/remove.ts) |
+| POST | `/api/auth/users/resetPassword` | [auth/users/resetPassword.ts](../apps/server/src/routes/auth/users/resetPassword.ts) |
+| POST | `/api/auth/users/update` | [auth/users/update.ts](../apps/server/src/routes/auth/users/update.ts) |
+
 ### browser · 浏览器控制
 
 | 方法 | 完整路径 | 路由源码 |
@@ -100,23 +123,10 @@
 | POST | `/api/browser/input` | [browser/input.ts](../apps/server/src/routes/browser/input.ts) |
 | GET | `/api/browser/stream` | [browser/stream.ts](../apps/server/src/routes/browser/stream.ts) |
 
-### channel · Toonflow 渠道业务
+### channel · 插件市场与市场认证
 
 | 方法 | 完整路径 | 路由源码 |
 | --- | --- | --- |
-| POST | `/api/channel/account/getPointsConsumption` | [channel/account/getPointsConsumption.ts](../apps/server/src/routes/channel/account/getPointsConsumption.ts) |
-| GET | `/api/channel/account/getPreviewData` | [channel/account/getPreviewData.ts](../apps/server/src/routes/channel/account/getPreviewData.ts) |
-| GET | `/api/channel/account/getTaskRecords` | [channel/account/getTaskRecords.ts](../apps/server/src/routes/channel/account/getTaskRecords.ts) |
-| POST | `/api/channel/account/getUsageStatistics` | [channel/account/getUsageStatistics.ts](../apps/server/src/routes/channel/account/getUsageStatistics.ts) |
-| GET | `/api/channel/community/getAdvertisements` | [channel/community/getAdvertisements.ts](../apps/server/src/routes/channel/community/getAdvertisements.ts) |
-| POST | `/api/channel/community/getExploreDownload` | [channel/community/getExploreDownload.ts](../apps/server/src/routes/channel/community/getExploreDownload.ts) |
-| POST | `/api/channel/community/getExploreProcess` | [channel/community/getExploreProcess.ts](../apps/server/src/routes/channel/community/getExploreProcess.ts) |
-| POST | `/api/channel/community/getExploreProject` | [channel/community/getExploreProject.ts](../apps/server/src/routes/channel/community/getExploreProject.ts) |
-| POST | `/api/channel/community/getExploreProjects` | [channel/community/getExploreProjects.ts](../apps/server/src/routes/channel/community/getExploreProjects.ts) |
-| POST | `/api/channel/community/getExploreUploadSignature` | [channel/community/getExploreUploadSignature.ts](../apps/server/src/routes/channel/community/getExploreUploadSignature.ts) |
-| GET | `/api/channel/community/getSponsorList` | [channel/community/getSponsorList.ts](../apps/server/src/routes/channel/community/getSponsorList.ts) |
-| POST | `/api/channel/community/uploadExploreProject` | [channel/community/uploadExploreProject.ts](../apps/server/src/routes/channel/community/uploadExploreProject.ts) |
-| GET | `/api/channel/model/getModelData` | [channel/model/getModelData.ts](../apps/server/src/routes/channel/model/getModelData.ts) |
 | POST | `/api/channel/plugin/deletePlugin` | [channel/plugin/deletePlugin.ts](../apps/server/src/routes/channel/plugin/deletePlugin.ts) |
 | POST | `/api/channel/plugin/getPluginExistence` | [channel/plugin/getPluginExistence.ts](../apps/server/src/routes/channel/plugin/getPluginExistence.ts) |
 | POST | `/api/channel/plugin/getPlugins` | [channel/plugin/getPlugins.ts](../apps/server/src/routes/channel/plugin/getPlugins.ts) |
@@ -124,23 +134,8 @@
 | POST | `/api/channel/plugin/toggleCollection` | [channel/plugin/toggleCollection.ts](../apps/server/src/routes/channel/plugin/toggleCollection.ts) |
 | POST | `/api/channel/plugin/updatePlugin` | [channel/plugin/updatePlugin.ts](../apps/server/src/routes/channel/plugin/updatePlugin.ts) |
 | POST | `/api/channel/plugin/uploadPlugin` | [channel/plugin/uploadPlugin.ts](../apps/server/src/routes/channel/plugin/uploadPlugin.ts) |
-| GET | `/api/channel/provider/getSource` | [channel/provider/getSource.ts](../apps/server/src/routes/channel/provider/getSource.ts) |
-| POST | `/api/channel/subAccounts/create` | [channel/subAccounts/create.ts](../apps/server/src/routes/channel/subAccounts/create.ts) |
-| POST | `/api/channel/subAccounts/get` | [channel/subAccounts/get.ts](../apps/server/src/routes/channel/subAccounts/get.ts) |
-| POST | `/api/channel/subAccounts/remove` | [channel/subAccounts/remove.ts](../apps/server/src/routes/channel/subAccounts/remove.ts) |
-| POST | `/api/channel/user/forgotPassword` | [channel/user/forgotPassword.ts](../apps/server/src/routes/channel/user/forgotPassword.ts) |
 | GET | `/api/channel/user/getCaptcha` | [channel/user/getCaptcha.ts](../apps/server/src/routes/channel/user/getCaptcha.ts) |
 | POST | `/api/channel/user/login` | [channel/user/login.ts](../apps/server/src/routes/channel/user/login.ts) |
-| POST | `/api/channel/user/register` | [channel/user/register.ts](../apps/server/src/routes/channel/user/register.ts) |
-| POST | `/api/channel/user/sendSmsCode` | [channel/user/sendSmsCode.ts](../apps/server/src/routes/channel/user/sendSmsCode.ts) |
-| POST | `/api/channel/wallet/exchange` | [channel/wallet/exchange.ts](../apps/server/src/routes/channel/wallet/exchange.ts) |
-| GET | `/api/channel/wallet/getActivity` | [channel/wallet/getActivity.ts](../apps/server/src/routes/channel/wallet/getActivity.ts) |
-| GET | `/api/channel/wallet/getBonusBatches` | [channel/wallet/getBonusBatches.ts](../apps/server/src/routes/channel/wallet/getBonusBatches.ts) |
-| GET | `/api/channel/wallet/getOrders` | [channel/wallet/getOrders.ts](../apps/server/src/routes/channel/wallet/getOrders.ts) |
-| GET | `/api/channel/wallet/getPaymentStatus` | [channel/wallet/getPaymentStatus.ts](../apps/server/src/routes/channel/wallet/getPaymentStatus.ts) |
-| GET | `/api/channel/wallet/getPlans` | [channel/wallet/getPlans.ts](../apps/server/src/routes/channel/wallet/getPlans.ts) |
-| GET | `/api/channel/wallet/getPresentation` | [channel/wallet/getPresentation.ts](../apps/server/src/routes/channel/wallet/getPresentation.ts) |
-| POST | `/api/channel/wallet/pay` | [channel/wallet/pay.ts](../apps/server/src/routes/channel/wallet/pay.ts) |
 
 ### desktop · 桌面原生能力
 
@@ -158,10 +153,10 @@
 | POST | `/api/desktop/saveFile` | [desktop/saveFile.ts](../apps/server/src/routes/desktop/saveFile.ts) |
 | POST | `/api/desktop/selectDirectory` | [desktop/selectDirectory.ts](../apps/server/src/routes/desktop/selectDirectory.ts) |
 | POST | `/api/desktop/selectSaveFile` | [desktop/selectSaveFile.ts](../apps/server/src/routes/desktop/selectSaveFile.ts) |
-| GET | `/api/desktop/update` | [desktop/update/index.ts](../apps/server/src/routes/desktop/update/index.ts) |
 | POST | `/api/desktop/update/apply` | [desktop/update/apply.ts](../apps/server/src/routes/desktop/update/apply.ts) |
 | POST | `/api/desktop/update/check` | [desktop/update/check.ts](../apps/server/src/routes/desktop/update/check.ts) |
 | POST | `/api/desktop/update/download` | [desktop/update/download.ts](../apps/server/src/routes/desktop/update/download.ts) |
+| GET | `/api/desktop/update` | [desktop/update/index.ts](../apps/server/src/routes/desktop/update/index.ts) |
 
 ### ext · 扩展插件
 
@@ -184,6 +179,20 @@
 | POST | `/api/ffmpeg/execute` | [ffmpeg/execute.ts](../apps/server/src/routes/ffmpeg/execute.ts) |
 | GET | `/api/ffmpeg/progress` | [ffmpeg/progress.ts](../apps/server/src/routes/ffmpeg/progress.ts) |
 | GET | `/api/ffmpeg/status` | [ffmpeg/status.ts](../apps/server/src/routes/ffmpeg/status.ts) |
+
+### localModels · 本地模型与媒体处理
+
+| 方法 | 完整路径 | 路由源码 |
+| --- | --- | --- |
+| POST | `/api/localModels/download` | [localModels/download.ts](../apps/server/src/routes/localModels/download.ts) |
+| POST | `/api/localModels/importFile` | [localModels/importFile.ts](../apps/server/src/routes/localModels/importFile.ts) |
+| POST | `/api/localModels/interpolateVideo` | [localModels/interpolateVideo.ts](../apps/server/src/routes/localModels/interpolateVideo.ts) |
+| POST | `/api/localModels/previewSubtitles` | [localModels/previewSubtitles.ts](../apps/server/src/routes/localModels/previewSubtitles.ts) |
+| POST | `/api/localModels/processAudio` | [localModels/processAudio.ts](../apps/server/src/routes/localModels/processAudio.ts) |
+| POST | `/api/localModels/processImage` | [localModels/processImage.ts](../apps/server/src/routes/localModels/processImage.ts) |
+| POST | `/api/localModels/processVideo` | [localModels/processVideo.ts](../apps/server/src/routes/localModels/processVideo.ts) |
+| POST | `/api/localModels/run` | [localModels/run.ts](../apps/server/src/routes/localModels/run.ts) |
+| GET | `/api/localModels/status` | [localModels/status.ts](../apps/server/src/routes/localModels/status.ts) |
 
 ### mcp · MCP 配置与页面控制
 
@@ -232,7 +241,6 @@
 | POST | `/api/multiTenant/login` | [multiTenant/login.ts](../apps/server/src/routes/multiTenant/login.ts) |
 | POST | `/api/multiTenant/logout` | [multiTenant/logout.ts](../apps/server/src/routes/multiTenant/logout.ts) |
 | GET | `/api/multiTenant/models/available` | [multiTenant/models/available.ts](../apps/server/src/routes/multiTenant/models/available.ts) |
-| POST | `/api/multiTenant/models/cloud` | [multiTenant/models/cloud.ts](../apps/server/src/routes/multiTenant/models/cloud.ts) |
 | GET | `/api/multiTenant/models/get` | [multiTenant/models/get.ts](../apps/server/src/routes/multiTenant/models/get.ts) |
 | PUT | `/api/multiTenant/models/save` | [multiTenant/models/save.ts](../apps/server/src/routes/multiTenant/models/save.ts) |
 | GET | `/api/multiTenant/providers/get` | [multiTenant/providers/get.ts](../apps/server/src/routes/multiTenant/providers/get.ts) |
@@ -273,14 +281,22 @@
 | POST | `/api/plugins/develop` | [plugins/develop.ts](../apps/server/src/routes/plugins/develop.ts) |
 | GET | `/api/plugins/export` | [plugins/export.ts](../apps/server/src/routes/plugins/export.ts) |
 
+### pluginServer · 插件服务连接与消息
+
+| 方法 | 完整路径 | 路由源码 |
+| --- | --- | --- |
+| POST | `/api/pluginServer/connect` | [pluginServer/connect.ts](../apps/server/src/routes/pluginServer/connect.ts) |
+| GET | `/api/pluginServer/events` | [pluginServer/events.ts](../apps/server/src/routes/pluginServer/events.ts) |
+| POST | `/api/pluginServer/message` | [pluginServer/message.ts](../apps/server/src/routes/pluginServer/message.ts) |
+
 ### providers · 独立模式供应商
 
 | 方法 | 完整路径 | 路由源码 |
 | --- | --- | --- |
-| POST | `/api/providers/account/install` | [providers/account/install.ts](../apps/server/src/routes/providers/account/install.ts) |
 | POST | `/api/providers/debug/inspect` | [providers/debug/inspect.ts](../apps/server/src/routes/providers/debug/inspect.ts) |
 | POST | `/api/providers/debug/run` | [providers/debug/run.ts](../apps/server/src/routes/providers/debug/run.ts) |
 | POST | `/api/providers/media/add` | [providers/media/add.ts](../apps/server/src/routes/providers/media/add.ts) |
+| POST | `/api/providers/media/comfyWorkflows` | [providers/media/comfyWorkflows.ts](../apps/server/src/routes/providers/media/comfyWorkflows.ts) |
 | DELETE | `/api/providers/media/delete` | [providers/media/delete.ts](../apps/server/src/routes/providers/media/delete.ts) |
 | GET | `/api/providers/media/list` | [providers/media/list.ts](../apps/server/src/routes/providers/media/list.ts) |
 | POST | `/api/providers/media/models` | [providers/media/models.ts](../apps/server/src/routes/providers/media/models.ts) |
@@ -345,19 +361,21 @@
 | POST | `/api/workspaces/files/copy` | [workspaces/files/copy.ts](../apps/server/src/routes/workspaces/files/copy.ts) |
 | GET | `/api/workspaces/files/export` | [workspaces/files/export.ts](../apps/server/src/routes/workspaces/files/export.ts) |
 | POST | `/api/workspaces/files/importImage` | [workspaces/files/importImage.ts](../apps/server/src/routes/workspaces/files/importImage.ts) |
+| POST | `/api/workspaces/files/link` | [workspaces/files/link.ts](../apps/server/src/routes/workspaces/files/link.ts) |
 | GET | `/api/workspaces/files/list` | [workspaces/files/list.ts](../apps/server/src/routes/workspaces/files/list.ts) |
 | POST | `/api/workspaces/files/mkdir` | [workspaces/files/mkdir.ts](../apps/server/src/routes/workspaces/files/mkdir.ts) |
 | GET | `/api/workspaces/files/read` | [workspaces/files/read.ts](../apps/server/src/routes/workspaces/files/read.ts) |
 | DELETE | `/api/workspaces/files/remove` | [workspaces/files/remove.ts](../apps/server/src/routes/workspaces/files/remove.ts) |
 | POST | `/api/workspaces/files/rename` | [workspaces/files/rename.ts](../apps/server/src/routes/workspaces/files/rename.ts) |
 | POST | `/api/workspaces/files/reveal` | [workspaces/files/reveal.ts](../apps/server/src/routes/workspaces/files/reveal.ts) |
+| GET | `/api/workspaces/files/stream` | [workspaces/files/stream.ts](../apps/server/src/routes/workspaces/files/stream.ts) |
 | PUT | `/api/workspaces/files/write` | [workspaces/files/write.ts](../apps/server/src/routes/workspaces/files/write.ts) |
 | GET | `/api/workspaces/list` | [workspaces/list.ts](../apps/server/src/routes/workspaces/list.ts) |
 | POST | `/api/workspaces/selectDirectory` | [workspaces/selectDirectory.ts](../apps/server/src/routes/workspaces/selectDirectory.ts) |
 
 ## 自动 router 之外的挂载
 
-以下不包含在上面的 216 个接口中。它们分属业务 app、设备壳层或独立更新服务，不能合并计算为同一份公开 API。
+以下不包含在上面的 215 个接口中。它们分属业务 app、设备壳层或独立更新服务，不能合并计算为同一份公开 API。
 
 ### 同一 Bun 业务 app 的协议与静态资源
 

@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { Router } from "express";
 import { z } from "zod";
 import { validateFields } from "@/lib/middleware";
@@ -26,12 +27,12 @@ export default Router().post("/", validateFields(inputSchema.shape), async (req,
   const directory = input.directory ? await u.workspace.resolveWorkspace(req, input.directory) : undefined;
   const controller = new AbortController();
   let sessionId: string | undefined;
-  const abort = () => {
+  const abort = AsyncLocalStorage.bind(() => {
     if (res.writableFinished) return;
     controller.abort();
     if (sessionId) void u.singleAgent.close(sessionId).catch(error => console.error("清理临时对话失败：", error));
     cleanup();
-  };
+  });
   const cleanup = () => {
     res.off("close", abort);
     req.off("aborted", abort);

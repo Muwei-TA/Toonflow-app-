@@ -1,5 +1,5 @@
 import { readFileSync, realpath, writeAtomicSync } from "@toonflow/file";
-import { dirname, isAbsolute, relative, resolve } from "node:path";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { z } from "zod";
 import { automationCommandSchema, automationSchema, nextScheduleAt } from "@/agent/runtime/schedule";
 import { createAgentConversation, getActiveAgentSession, getAgentSession } from "@/agent/runtime/sessions";
@@ -7,10 +7,14 @@ import { getAgentModelConfiguration } from "@/agent/runtime/model";
 import type { AgentAutomation, AgentAutomationCommand, AgentAutomationRun } from "@/agent/runtime/types";
 import conf from "@/utils/conf";
 import { isEnabled } from "@/utils/multiTenant/mode";
-import { resolveWorkspacePath } from "@/utils/workspace/files";
+import { localIdentityContext, type LocalIdentity } from "@/utils/localAuth/context";
+import { activeLocalIdentity } from "@/utils/localAuth";
+import { isWithin, resolveWorkspacePath } from "@/utils/workspace/files";
 
-type StoredTask = { directory: string; task: AgentAutomation; manual?: boolean };
-const storeSchema = z.array(z.strictObject({ directory: z.string().refine(isAbsolute), task: automationSchema, manual: z.boolean().optional() }));
+type StoredTask = { directory: string; task: AgentAutomation; manual?: boolean; owner?: LocalIdentity };
+const storeSchema = z.array(z.strictObject({ directory: z.string().refine(isAbsolute), task: automationSchema, manual: z.boolean().optional(),
+  owner: z.object({ id: z.uuid(), role: z.enum(["admin", "user"]) }).optional() }));
+const usersDirectory = resolve(dirname(conf.path), "localUsers", "workspaces");
 const storeFile = resolve(dirname(conf.path), "agentAutomations.json");
 let records: StoredTask[] | undefined;
 let started = false;
@@ -18,6 +22,7 @@ let startupFailure: unknown;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let unwatch: (() => void) | undefined;
 const activeRuns = new Map<string, { controller: AbortController; finished: Promise<void> }>();
+const checking = new Set<string>();
 const retryAt = new Map<string, number>();
 
 function readStore(): StoredTask[] {
@@ -45,9 +50,25 @@ function requireIndependentMode() {
   if (startupFailure) throw startupFailure;
 }
 
+function taskOwner(record: StoredTask): LocalIdentity | undefined {
+  if (record.owner) return record.owner;
+  const id = relative(usersDirectory, record.directory).split(sep)[0];
+  return id && z.uuid().safeParse(id).success ? { id, role: "user" } : undefined;
+}
+
+function canManage(record: StoredTask) {
+  const caller = localIdentityContext.getStore();
+  const owner = taskOwner(record);
+  return owner ? caller?.id === owner.id && caller.role === owner.role : caller?.role === "admin";
+}
+
+function permitsDirectory(owner: LocalIdentity, directory: string) {
+  return owner.role === "user" ? isWithin(resolve(usersDirectory, owner.id), directory) : !isWithin(usersDirectory, directory);
+}
+
 export function listAutomations(cwd: string) {
   requireIndependentMode();
-  return readStore().filter(record => !relative(cwd, record.directory)).map(({ task, manual }) => ({
+  return readStore().filter(record => !relative(cwd, record.directory) && canManage(record)).map(({ task, manual }) => ({
     ...task, queued: manual,
     runs: task.runs.map(run => run.error && /^No API key (?:found for |for provider: )/.test(run.error)
       ? { ...run, error: "请在文本模型设置中为此供应商配置 API Key 或鉴权请求头，然后重试。" } : run),
@@ -56,6 +77,8 @@ export function listAutomations(cwd: string) {
 
 export async function updateAutomation(cwd: string, command: AgentAutomationCommand) {
   requireIndependentMode();
+  const identity = localIdentityContext.getStore();
+  if (!identity || !permitsDirectory(identity, cwd)) throw Object.assign(new Error("只能访问当前账号的工作区"), { status: 403 });
   command = automationCommandSchema.parse(command);
   if (command.action === "save") {
     const { providerId, modelId, thinkingLevel, sessionFile } = command.task;
@@ -67,7 +90,7 @@ export async function updateAutomation(cwd: string, command: AgentAutomationComm
   }
   requireIndependentMode();
   const now = Date.now();
-  const existing = readStore().find(record => record.task.id === command.id && !relative(cwd, record.directory));
+  const existing = readStore().find(record => record.task.id === command.id && !relative(cwd, record.directory) && canManage(record));
   if (command.id && (!existing || existing.task.revision !== command.revision)) {
     throw Object.assign(new Error("任务已变更，请刷新后重试"), { status: 409 });
   }
@@ -82,8 +105,8 @@ export async function updateAutomation(cwd: string, command: AgentAutomationComm
     const enabled = previous?.enabled !== false || previous.schedule.kind === "once" && previous.schedule.at <= now;
     const task: AgentAutomation = { ...command.task, id: previous?.id ?? crypto.randomUUID(), createdAt, revision: (previous?.revision ?? 0) + 1,
       runs: previous?.runs ?? [], enabled, nextRunAt: enabled ? nextRunAt : null };
-    if (existing) replaceTask(task.id, { ...existing, task });
-    else saveStore([...readStore(), { directory: cwd, task }]);
+    if (existing) replaceTask(task.id, { ...existing, owner: existing.owner ?? identity, task });
+    else saveStore([...readStore(), { directory: cwd, owner: identity, task }]);
   } else {
     if (!existing) throw Object.assign(new Error("任务不存在"), { status: 404 });
     const task = existing.task;
@@ -96,7 +119,7 @@ export async function updateAutomation(cwd: string, command: AgentAutomationComm
           && task.runs.length && task.runs[0]!.status !== "running") {
           throw Object.assign(new Error("任务已变更，请刷新后重试"), { status: 409 });
         }
-        replaceTask(task.id, { directory: cwd, task: { ...task, revision: task.revision + 1, enabled: false, nextRunAt: null, cancelledAt: now } });
+        replaceTask(task.id, { ...existing, manual: false, task: { ...task, revision: task.revision + 1, enabled: false, nextRunAt: null, cancelledAt: now } });
         retryAt.delete(task.id);
       }
       const active = activeRuns.get(task.id);
@@ -112,19 +135,19 @@ export async function updateAutomation(cwd: string, command: AgentAutomationComm
       if (command.retryRunId && (latest?.id !== command.retryRunId || (latest.status !== "failed" && latest.status !== "interrupted"))) {
         throw Object.assign(new Error("任务已变更，请刷新后重试"), { status: 409 });
       }
-      if (!existing.manual) replaceTask(task.id, { ...existing, task: { ...task, revision: task.revision + 1 }, manual: true });
+      if (!existing.manual) replaceTask(task.id, { ...existing, owner: existing.owner ?? identity, task: { ...task, revision: task.revision + 1 }, manual: true });
     } else {
       const enabled = command.action === "resume";
       const nextRunAt = enabled ? nextScheduleAt(task.schedule, now, task.createdAt) : null;
       if (enabled && nextRunAt === null) throw Object.assign(new Error("请选择未来的执行时间"), { status: 400 });
-      replaceTask(task.id, { directory: cwd, task: { ...task, revision: task.revision + 1, enabled, nextRunAt } });
+      replaceTask(task.id, { ...existing, manual: false, owner: existing.owner ?? identity, task: { ...task, revision: task.revision + 1, enabled, nextRunAt } });
     }
   }
   return listAutomations(cwd);
 }
 
 function dueAt(record: StoredTask) {
-  if (record.task.cancelledAt || record.task.runs[0]?.status === "running") return Infinity;
+  if (checking.has(record.task.id) || record.task.cancelledAt || record.task.runs[0]?.status === "running") return Infinity;
   const due = record.manual ? 0 : record.task.enabled ? record.task.nextRunAt ?? Infinity : Infinity;
   return Math.max(due, retryAt.get(record.task.id) ?? 0);
 }
@@ -149,25 +172,34 @@ function tick() {
       retryAt.set(task.id, now + 3000);
       continue;
     }
-    try { launch(record, now); }
-    catch (error) {
+    checking.add(task.id);
+    void launch(record, now).catch(error => {
       retryAt.set(task.id, now + 10000);
       console.error("自动化任务调度失败", error);
-    }
+    }).finally(() => { checking.delete(task.id); armTimer(); });
   }
   armTimer();
 }
 
-function launch(record: StoredTask, now: number) {
+async function launch(record: StoredTask, now: number) {
   const { task, directory } = record;
+  const owner = taskOwner(record);
+  const current = owner && await activeLocalIdentity(owner.id);
+  if (!started || isEnabled() || !readStore().includes(record)) return;
+  // 历史宿主任务没有可验证的账号，由管理员在工作区确认后重新启用。
+  if (!owner || !current || owner.role !== current.role
+    || !permitsDirectory(owner, directory)) {
+    replaceTask(task.id, { ...record, manual: false, task: { ...task, enabled: false, nextRunAt: null, revision: task.revision + 1 } });
+    return;
+  }
   const run: AgentAutomationRun = { id: crypto.randomUUID(), startedAt: now, status: "running", sessionFile: task.sessionFile };
   const scheduled = task.enabled && task.nextRunAt !== null && task.nextRunAt <= now;
   const nextRunAt = scheduled ? nextScheduleAt(task.schedule, now, task.createdAt) : task.nextRunAt;
-  replaceTask(task.id, { directory, task: { ...task, enabled: task.enabled && nextRunAt !== null, nextRunAt,
+  replaceTask(task.id, { directory, owner, task: { ...task, enabled: task.enabled && nextRunAt !== null, nextRunAt,
     runs: [run, ...task.runs].slice(0, 30) } });
   retryAt.delete(task.id);
   const controller = new AbortController();
-  const finished = execute(record, run, controller).catch(error => console.error("保存自动化运行状态失败", error))
+  const finished = localIdentityContext.run(owner, () => execute(record, run, controller)).catch(error => console.error("保存自动化运行状态失败", error))
     .finally(() => { activeRuns.delete(task.id); armTimer(); });
   activeRuns.set(task.id, { controller, finished });
 }

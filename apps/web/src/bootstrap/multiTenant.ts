@@ -7,6 +7,22 @@ import logoUrl from "@toonflow/assets/logo.svg";
 import http from "@/lib/http";
 import { actualPlatform } from "@/lib/platform";
 import { currentUser, publicWeb, hostWeb } from "@/stores/multiTenant";
+import { loadLocalSession } from "@/stores/localAuth";
+
+async function createAdminApp() {
+  const [{ createAdminRouter }, { RouterView }] = await Promise.all([
+    import("@/pages/multiTenant/router"), import("vue-router"),
+  ]);
+  const router = createAdminRouter();
+  const app = createApp({ render: () => h(ElConfigProvider, { locale: elementLocales[locale.value] }, () => h(RouterView)) });
+  app.use(router);
+  await router.isReady();
+  if (actualPlatform.isLocalDesktop) {
+    const { registerDesktopProtocol } = await import("@/lib/desktopProtocol");
+    app.onUnmount(registerDesktopProtocol());
+  }
+  return app;
+}
 
 export async function initializeMultiTenant(): Promise<{ session: UserSession; app: App<Element> | undefined }> {
   const hostWindow = window as Window & { toonflowHostReady?: Promise<void> };
@@ -24,17 +40,25 @@ export async function initializeMultiTenant(): Promise<{ session: UserSession; a
     app = createApp({ render: () => h(ElConfigProvider, { locale: elementLocales[locale.value] }, () => h(userWeb, {
       request: http, logoUrl, registrationEnabled: session.registrationEnabled, onAuthenticated: () => window.location.reload(),
     }, { art: () => h(authBackdrop) })) });
-  } else if (!session.publicWeb && (session.enabled || window.location.hash.startsWith("#/multiTenant"))) {
-    const [{ createAdminRouter }, { RouterView }] = await Promise.all([
-      import("@/pages/multiTenant/router"), import("vue-router"),
-    ]);
-    const router = createAdminRouter();
-    app = createApp({ render: () => h(ElConfigProvider, { locale: elementLocales[locale.value] }, () => h(RouterView)) });
-    app.use(router);
-    await router.isReady();
-    if (actualPlatform.isLocalDesktop) {
-      const { registerDesktopProtocol } = await import("@/lib/desktopProtocol");
-      app.onUnmount(registerDesktopProtocol());
+  } else if (!session.publicWeb && (session.enabled || session.host)) {
+    app = await createAdminApp();
+  } else if (!session.publicWeb) {
+    const localSession = await loadLocalSession();
+    if (!localSession.authenticated) {
+      const [{ default: localAuthGate }, { registerLanguage }, { registerAppearance }] = await Promise.all([
+        import("@/components/localAuthGate.vue"),
+        import("@/lib/i18n"),
+        import("@/lib/appearance"),
+      ]);
+      app = createApp({
+        render: () => h(ElConfigProvider, { locale: elementLocales[locale.value] }, () => h(localAuthGate, {
+          onAuthenticated: () => window.location.reload(),
+        })),
+      });
+      app.onUnmount(registerLanguage());
+      app.onUnmount(registerAppearance());
+    } else if (window.location.hash.startsWith("#/multiTenant") && localSession.user?.role === "admin") {
+      app = await createAdminApp();
     }
   }
   return { session, app };

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { calculateModelPrice, createModelRouting } from "@toonflow/multi-tenant-models";
-import { getPublicModelId, modelRouteSchema, modelRoutesSchema, modelRoutingRevisionSchema, publicModelIdSchema, modelProviderSchema, modelProvidersSchema } from "@toonflow/multi-tenant-models/config";
+import { getPublicModelId, storedModelRouteSchema, modelRoutesSchema, modelRoutingRevisionSchema, publicModelIdSchema, modelProviderSchema, modelProvidersSchema } from "@toonflow/multi-tenant-models/config";
 import type { ManagedModelProvider, ModelProvider, ModelRoute, ProviderConfigurationSnapshot } from "@toonflow/multi-tenant-models/config";
 import { createBilling } from "@toonflow/multi-tenant-billing";
 import { billingUsageSchema } from "@toonflow/multi-tenant-billing/config";
@@ -11,7 +11,7 @@ import type { AvailableModel, ModelExecution, ModelFinalization, ModelGatewayOpt
 export type * from "./types";
 
 const modelTypes = ["text", "image", "video", "audio"] as const;
-const modelTargets = ["backend", "toonflowCloud"] as const;
+const modelTargets = ["backend"] as const;
 const revisionSchema = z.number().int().min(1).max(2147483647);
 const providerConfigurationSchema = z.strictObject({ providers: modelProvidersSchema });
 const managedProviderSchema = modelProviderSchema.extend({
@@ -20,7 +20,7 @@ const managedProviderSchema = modelProviderSchema.extend({
   version: z.string().optional(), icon: z.string().optional(), readme: z.string().optional(),
 });
 const executionSchema = z.strictObject({
-  kind: z.literal("multiTenantModelExecution"), route: modelRouteSchema, revision: revisionSchema, upstream: z.unknown(),
+  kind: z.literal("multiTenantModelExecution"), route: storedModelRouteSchema, revision: revisionSchema, upstream: z.unknown(),
 });
 const contextSchema = z.strictObject({
   actor: z.object({ id: z.string().min(1).max(64), role: z.enum(["user", "admin"]) }).nullable(),
@@ -35,7 +35,7 @@ const outcomeSchema = z.discriminatedUnion("kind", [
 
 function fail(message: string, status = 400): never { throw Object.assign(new Error(message), { status }); }
 
-function matchesPublicModel(route: ModelRoute, modelId: string) {
+function matchesPublicModel(route: Pick<ModelRoute, "id" | "publicId">, modelId: string) {
   return getPublicModelId(route) === modelId || route.id === modelId;
 }
 
@@ -66,9 +66,9 @@ function runFailure(cause: unknown, settlement: ModelFinalization | undefined): 
   });
 }
 
-export function createModelGateway<Upstreams extends ModelMap, Catalogs extends ModelMap, Cloud extends Record<string, unknown>>(
+export function createModelGateway<Upstreams extends ModelMap, Catalogs extends ModelMap>(
   dataDirectory: string,
-  options: ModelGatewayOptions<Upstreams, Catalogs, Cloud>,
+  options: ModelGatewayOptions<Upstreams, Catalogs>,
 ) {
   const routing = createModelRouting(dataDirectory);
   const billing = createBilling(dataDirectory);
@@ -82,13 +82,6 @@ export function createModelGateway<Upstreams extends ModelMap, Catalogs extends 
     const parsed = publicModelIdSchema.safeParse(modelId);
     if (providerId !== "multiTenant" || !parsed.success) fail("请选择已发布的平台模型");
     return parsed.data;
-  }
-
-  async function readCloud(revision: number): Promise<Cloud> {
-    const raw = await routeAccess(() => routing.readCloud(revision));
-    if (!raw) fail("请先配置平台 Toonflow 云端凭据", 503);
-    try { return options.cloud.parse(raw); }
-    catch { fail("平台 Toonflow 云端配置无效", 503); }
   }
 
   async function providerAccess<T>(operation: () => Promise<T> | T, status: 400 | 503 = 503) {
@@ -116,21 +109,19 @@ export function createModelGateway<Upstreams extends ModelMap, Catalogs extends 
     }, status);
   }
 
-  function executionResources(revision: number): ModelExecutionResources<Cloud> {
-    let cloud: Promise<Cloud> | undefined;
+  function executionResources(revision: number): ModelExecutionResources {
     let providers: Promise<ModelProvider[]> | undefined;
-    return { cloud: () => cloud ??= readCloud(revision), providers: () => providers ??= readProviders(revision) };
+    return { providers: () => providers ??= readProviders(revision) };
   }
 
   async function available() {
     const snapshot = await read();
     const providers = await readProviders(snapshot.revision);
-    const cloud = snapshot.cloudConfigured ? await readCloud(snapshot.revision) : null;
     const models: AvailableModel[] = [];
     const seen = new Set<string>();
     for (const type of modelTypes) {
       for (const target of modelTargets) {
-        for (const model of await routeAccess(() => options.adapters[type].sources[target].available(type, { cloud, providers }))) {
+        for (const model of await routeAccess(() => options.adapters[type].sources[target].available(type, { providers }))) {
           if (model.type !== type || model.target !== target) continue;
           const key = JSON.stringify([model.type, model.target, model.providerId, model.modelId]);
           if (seen.has(key)) continue;
@@ -147,7 +138,7 @@ export function createModelGateway<Upstreams extends ModelMap, Catalogs extends 
     return routeAccess(() => source.resolve(route, resources));
   }
 
-  async function resolve<K extends ModelType>(type: K, providerId: string, modelId: string, snapshot?: string, request?: unknown): Promise<ModelExecution<Upstreams[K]>> {
+  async function resolve<K extends ModelType>(type: K, providerId: string, modelId: string, snapshot?: string, request?: unknown, recovering = false): Promise<ModelExecution<Upstreams[K]>> {
     const publicModelId = requirePublicModel(type, providerId, modelId);
     const adapter = options.adapters[type];
     let execution: ModelExecution<Upstreams[K]>;
@@ -170,6 +161,7 @@ export function createModelGateway<Upstreams extends ModelMap, Catalogs extends 
       if (!route) fail("平台模型不存在或已停用", 404);
       execution = { route, revision: current.revision, upstream: await readUpstream(type, route, current.revision) };
     }
+    if (execution.route.target === "toonflowCloud" && (!recovering || type === "text")) fail("模型路由已停用", 409);
     if (request !== undefined) await routeAccess(() => adapter.validate(execution, request));
     return execution;
   }
@@ -183,7 +175,7 @@ export function createModelGateway<Upstreams extends ModelMap, Catalogs extends 
     if (!options.enabled()) fail("多租户模型路由尚未开启", 403);
     const input = contextSchema.parse(context);
     if (!input.actor) fail("请先登录 Toonflow", 401);
-    const route = modelRouteSchema.parse(execution.route);
+    const route = storedModelRouteSchema.parse(execution.route);
     const revision = revisionSchema.parse(execution.revision);
     const adapter = options.adapters[route.type];
     const checked = { route, revision, upstream: await routeAccess(() => adapter.restore(execution.upstream, route)) };
@@ -257,7 +249,7 @@ export function createModelGateway<Upstreams extends ModelMap, Catalogs extends 
     async getProviders(): Promise<ProviderConfigurationSnapshot> {
       const current = await read();
       return { providers: await describeProviders(await readProviders(current.revision)),
-        revision: current.revision, cloudConfigured: current.cloudConfigured };
+        revision: current.revision };
     },
     async saveProviders(input: ModelProvider[], expectedRevision: number): Promise<ProviderConfigurationSnapshot> {
       const values = modelProvidersSchema.parse(input);
@@ -282,30 +274,12 @@ export function createModelGateway<Upstreams extends ModelMap, Catalogs extends 
         fail("启用的模型路由必须绑定可用的上游模型");
       }
       const saved = await routeAccess(() => routing.saveProviders({ providers }, revision));
-      return { providers: described, revision: saved.revision, cloudConfigured: saved.cloudConfigured };
+      return { providers: described, revision: saved.revision };
     },
     inspectProvider(kind: ModelProvider["kind"], source: string, config: ModelProvider["config"], models?: unknown): Promise<ManagedModelProvider> {
       const input = z.strictObject({ kind: z.enum(["text", "media"]), source: z.string().min(1).max(2 * 1024 * 1024),
         config: z.record(z.string(), z.json()) }).parse({ kind, source, config });
       return providerAccess(async () => managedProviderSchema.parse(await options.providers.inspect(input.kind, input.source, input.config, models)), 400);
-    },
-    async configureCloud(token: string | undefined, expectedRevision: number, signal?: AbortSignal) {
-      const revision = modelRoutingRevisionSchema.parse(expectedRevision);
-      const current = await read();
-      if (current.revision !== revision) fail("模型路由已被更新，请重新加载后再保存", 409);
-      const accountToken = token === undefined ? z.string().trim().min(1).max(16384).parse((await readCloud(revision)).accountToken)
-        : z.string().trim().min(1).max(16384).parse(token);
-      signal?.throwIfAborted();
-      let cloud: Cloud;
-      try { cloud = await options.cloud.load(accountToken, signal); }
-      catch {
-        if (signal?.aborted) fail("请求已取消", 499);
-        fail("平台 Toonflow 云端配置获取失败", 502);
-      }
-      try { cloud = options.cloud.parse(cloud); }
-      catch { fail("平台 Toonflow 云端配置无效", 502); }
-      signal?.throwIfAborted();
-      return routeAccess(() => routing.saveCloud(JSON.parse(JSON.stringify(cloud)), revision));
     },
     resolve,
     async capture<K extends ModelType>(type: K, providerId: string, modelId: string, request: unknown) {
@@ -339,7 +313,7 @@ export function createModelGateway<Upstreams extends ModelMap, Catalogs extends 
     },
     reserve,
     async reserveSnapshot<K extends ModelType>(type: K, providerId: string, modelId: string, snapshot: string, request: unknown, context: ModelRequestContext) {
-      return reserve(await resolve(type, providerId, modelId, snapshot, request), context);
+      return reserve(await resolve(type, providerId, modelId, snapshot, request, context.recoverExisting === true), context);
     },
     finalize,
     getCharge(chargeId: string, userId: string) { return billingAccess(() => billing.getCharge(chargeId, userId)); },

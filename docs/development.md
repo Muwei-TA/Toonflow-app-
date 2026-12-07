@@ -6,14 +6,14 @@
 
 ## 🧩 插件与模型扩展
 
-通过“设置 → 插件市场”发现和管理节点、工具与技能；市场顶部可以直接打开 [网页版市场](https://api.toonflow.net/console/plugIn) 和 [开发者文档](https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd)。市场使用“账号与余额”中登录的 Toonflow 账号。
+通过“设置 → 插件市场”发现和管理节点、工具与技能；市场顶部可以直接打开 [网页版市场](https://api.toonflow.net/console/plugIn) 和 [开发者文档](https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd)。本地管理员通过市场右上角的“连接官方市场”单独登录或填写市场 Bearer Token。
 
 | 扩展类型 | 用途 | 开发入口 |
 | --- | --- | --- |
 | 节点 | 为画布增加交互组件、输入输出端口与节点操作。 | [节点脚手架](../packages/nodeScaffold/readme.md) · [内置节点](../packages/nodes/) |
 | 工具 | 为 Agent 增加工作区操作、搜索、媒体生成等能力，可附带交互 UI。 | [工具脚手架](../packages/toolScaffold/readme.md) · [内置工具](../packages/tools/) |
 | 技能 | 用 `SKILL.md` 和附属资料描述创作流程、方法与操作约定。 | [内置技能](../packages/skills/) |
-| 提供方 | 内置供应商列表和源码通过渠道接口在线获取，子包保留模型、请求参数和媒体返回结果的类型契约。 | [提供方类型](../packages/providers/types.d.ts) |
+| 提供方 | 管理员在模型设置中配置文本供应商或导入媒体供应商，子包保留模型、请求参数和媒体返回结果的类型契约。 | [提供方类型](../packages/providers/types.d.ts) |
 
 节点与工具的配置表单统一使用 `@form-create/element-ui` 的规则；有必填项未填写时，配置按钮会显示红点。工具只接收自身配置，宿主不向工具直接传递完整应用设置。
 
@@ -108,6 +108,14 @@ Windows 桌面日志位于安装目录的 `app/bin/app.log`。桌面 JavaScript 
 
 插件开发工具位于 `packages/tools/pluginDeveloper`，作为工作区子包随默认工具构建和内置，产物为 `build/tools/pluginDeveloper.tool.js`，开发构建同步到 `data/tools/`。SDK 下载、缓存和插件构建由工具负责，主程序只提供本机权限校验及安装、刷新、上传桥接。工具私有资源在卸载时一并清理。
 
+### 接入自建 ComfyUI 工作流
+
+在独立部署的「设置 → 媒体模型」中填写 Toonflow 服务端可访问的 ComfyUI 地址，点击「连接并发现工作流」。两个服务在不同容器时，使用可达的主机名或 IP。启用 ComfyUI 多用户目录时填写对应的 Comfy-User，反向代理要求 Bearer Token 时在连接设置中填写。
+
+在 ComfyUI 编辑器中把工作流保存到服务端的工作流目录。Toonflow 递归读取该目录，按最终输出把可执行的工作流列入图片、视频或音频节点的模型菜单。同名文件可用子目录区分。连接后新增或修改的工作流会在后续读取模型目录时自动更新，服务端目录缓存为 15 秒。切回媒体模型设置页可立即重新发现。
+
+常见的正向提示词和 LoadImage 参考图可由 Toonflow 传入，尺寸、采样及其他未映射参数沿用工作流的保存值。特殊提示词模板可在支持的文本输入中写入 `{{prompt}}`。设置页会显示无法识别的文件及原因；自定义前端控件无法转换时，可在 ComfyUI 导出 API 格式并将 JSON 保存到同一服务端目录。
+
 ### 部署时选择插件模型的执行方式
 
 节点、工具和扩展都通过 `model.run({ id, inputs, outputs?, device? }, signal?)` 调用模型。后端核对当前已登记的模型 ID，校验输入和输出张量，并将取消信号传给执行器。独立部署默认使用本机 ONNX Runtime。
@@ -127,21 +135,13 @@ const app = await createApp({ webRoot: "build/web", resolveModelRunner });
 
 解析函数只负责选取执行器，查询模型列表时也会调用它。执行器接收同一份请求和 `AbortSignal`，负责把张量转换为上游格式并返回 `{ provider, outputs }`。服务地址、凭据和超时由服务端适配器管理。已选执行器的错误会直接返回给调用者。模型列表的 `canRun` 表示当前部署具备执行方式，`installed` 仅表示本机有已校验的文件。自定义适配器可以在未安装本机权重时提供服务。多租户创作仍按平台模型网关的发布与授权规则执行。
 
-### 云端渠道
+### 本地账号与插件市场
 
-账号、插件市场、余额统计、探索、首页广告和供应商 TS 的调用链为：页面直接请求本地 `/api/channel/*` → 后端 `Channel` 接口 → `Toonflow` 实现。前端只保留通用 HTTP 工具，不维护渠道抽象。外网地址、响应转换和供应商 TS 临时实现统一放在 `apps/server/src/utils/channel/toonflow.ts`，前后端共享的纯类型通过 `@toonflow/server/channel` 导出。
+工作区登录走本机 `/api/auth/*`。只有插件市场使用官方渠道：本地管理员在市场面板完成认证，服务端从 `settings.pluginMarketAuth` 读取市场 Token。市场登录与验证码由 `/api/channel/user/*` 提供，插件搜索、收藏、上传与管理使用 `/api/channel/plugin/*`。具体方法和路径见[接口清单](../.agent/apiRouterRoutes.md)。
 
-首页广告请求 `GET /api/channel/community/getAdvertisements`，经渠道转发至正式接口 `POST https://api.toonflow.net/web/toonflow/home/getAdvertisements`（`/web` 是部署代理前缀）。配置入口位于 API 管理后台侧栏“首页广告设置”（`/homeAdvertisement`），读取和保存分别使用管理员服务的 `POST /homeAdvertisement/getSettings`、`POST /homeAdvertisement/saveSettings`，图片通过 `POST /homeAdvertisement/getUploadSignature` 获取直传签名。客户端渠道仅公开读取广告，不转发管理员写入接口。服务端过滤停用和到期广告，返回 `banners`、`bannerMode`（`carousel` 轮换或 `stack` 叠加）、`bannerInterval`（2–60 秒，默认 5）及 `sidebar`；旧 `banner` 字段保留首条可见横幅。旧接口缺少 `banners` 时客户端兼容单条配置，明确的空数组不回退。首次部署按 API 管理员服务的迁移文档初始化广告表；构建不会自动执行数据库迁移。
+本地普通账号的记忆和协作指令保存在各自的个性化目录。管理员继续使用宿主原有的全局文档。本地模型安装和桌面更新由管理员操作。定时任务投递前会检查所属账号；无法确认所有者的历史宿主任务会暂停，管理员可在原工作区检查并重新启用。
 
-顶部最多配置 10 条横幅，沿用现有广告表的 `banner.items` JSON 保存 `{ items, mode, interval }`，并镜像首条到旧字段；已有单横幅配置自动兼容，无需增加数据库字段。文字横幅最低 44px，正文支持行内 Markdown、回车换行和自动折行，高度随内容撑开；轮换跟随当前条目高度，叠加按顺序显示，每条可独立关闭。后台保存配置后刷新 Toonflow 首页即可读取；正常使用不要添加 `advertisementPreview` 参数。
-
-本地 API 联调可直接请求管理服务 `62487` 和主服务 `62477`；主 API 设置 `ENABLE_BACKGROUND_JOBS=false`，关闭定时任务及视频、图片回调消费。Toonflow 广告读取统一使用正式地址，已移除临时本地接口覆盖，避免开发配置遮蔽线上已保存的广告。
-
-开发环境仍可通过 `/#/home?advertisementPreview=text`、`image`、`web`、`carousel` 或 `stack` 显式查看临时示例；普通首页与生产构建均使用真实接口，接口失败时不回退到示例。
-
-后端环境变量 `TOONFLOW_CHANNEL` 选择渠道，默认 `toonflow`。新增渠道时，实现 `utils/channel/types.ts` 中的 `Channel`，在 `utils/channel/index.ts` 注册实例，然后设置对应的渠道名称并重启后端；前端和业务路由无需修改。未注册的渠道会明确报错，不会回退到其他渠道。
-
-鉴权请求使用服务端设置中保存的账号 Token，并核对前端携带的账号快照；渠道实例不保存可变 Token。供应商 TS 接口暂时返回空模型配置，真实接口就绪后替换 `Toonflow.getProviderSource`。
+MCP 的 `searchPluginMarket` 与 Agent 市场工具复用同一市场认证。模型工具从当前配置的目录选择模型；更新检查使用管理员配置的私有更新源。
 
 ### 多语言维护
 
@@ -284,7 +284,7 @@ git push --no-follow-tags origin refs/tags/v2.0.0:refs/tags/v2.0.0
 
 各桌面目标包含完整更新包 `.tar.zst`、更新清单 `*-update.json` 和归档校验清单 `*-checksum.json`。找到上一版基线时还会生成**GitHub 最新发布版 → 当前版本**的 `<平台前缀>-<旧 hash>.patch`。首次发布找不到该目标清单（HTTP 404）及 Intel Mac 首次遇到旧 SDK 清单时均跳过补丁。其他网络错误、无效清单或缺失预期补丁会中止构建。版本号必须高于更新源中的上一版。
 
-构建固定使用 GitHub Releases 的 `releases/latest/download` 读取上一版清单及完整包，用于生成补丁。GitHub Actions 使用当前工作流仓库（`GITHUB_SERVER_URL` / `GITHUB_REPOSITORY`），本机构建默认使用 `HBAI-Ltd/Toonflow-app`。此地址写入 SDK 的构建配置，不受客户端设置影响；客户端运行时在“设置 → 关于”选择更新源，默认使用官方源 `https://api.toonflow.net/version/desktopUpdates`，也可切换到 GitHub Releases。开发者选项可保存一个自定义更新文件目录地址，保存后会出现在“关于”的更新源下拉框。Release 工作流会上传安装包和更新文件到 GitHub Release，再通过配置的托管接口登记六个桌面目标；使用独立更新服务时按下方命令单独同步。
+构建固定使用 GitHub Releases 的 `releases/latest/download` 读取上一版清单及完整包，用于生成补丁。GitHub Actions 使用当前工作流仓库（`GITHUB_SERVER_URL` / `GITHUB_REPOSITORY`），本机构建默认使用 `HBAI-Ltd/Toonflow-app`。此地址写入 SDK 的构建配置，不受客户端设置影响；客户端运行时由管理员在开发者选项配置私有更新地址，在“关于”检查更新。Release 工作流会上传安装包和更新文件到 GitHub Release，再通过配置的托管接口登记六个桌面目标；使用独立更新服务时按下方命令单独同步。
 
 [Debug 工作流](../.github/workflows/debug.yml) 可单独选择平台或全部平台，产物保留 7 天，不创建 Release。默认只打完整包，勾选 `generatePatch` 可验证增量构建。CI 构建和归档检查不等于已验证真实安装、GUI 启动或 macOS Gatekeeper。
 
@@ -366,7 +366,7 @@ Windows x64 发布目录保留 `build/desktop/releases/<版本>/`；其他目标
 
 桌面用户可在“设置 → 关于”检查更新、下载并重启应用。Windows 更新交换程序目录，保留 `data/` 和 `WebView2/`；卸载时也默认保留这些数据，选择“同时删除用户数据”才会一并清理。
 
-内置节点与工具按构建 hash 同步：升级或降级后首次启动会替换同名内置插件；Windows 同版本重装也会触发同步。普通重启不重复覆盖。技能和提供方按首次初始化规则处理，保留已有文件；第三方插件和用户素材不随内置节点、工具的同步被覆盖。
+内置节点与工具按构建 hash 同步：升级或降级后首次启动会替换同名内置插件；Windows 同版本重装也会触发同步。普通重启不重复覆盖。已有安装保留用户的技能文件。本版画布技能为 `2.1.1`，工作流为 `4.2.1`。升级已有实例时，按需用发行包 `build/skills` 中的对应版本更新已安装技能，有自定义的文件先合并改动。外部 MCP 客户端中手动安装的技能，可从“设置 → MCP”重新下载。提供方按首次初始化规则处理；第三方插件和用户素材不随内置节点、工具的同步被覆盖。
 
 </details>
 

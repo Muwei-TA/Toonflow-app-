@@ -97,8 +97,6 @@ defineExpose({ open });
     > span { display: flex; align-items: center; gap: 5px; min-width: 0; }
     svg { flex-shrink: 0; }
     .modelName { min-width: 0; }
-    // 对话框比宿主侧栏窄：按钮里不放“官方”标签（下拉列表里照常显示），名字多留点地方。
-    .officialTag { display: none; }
     .dot, .reasoningLabel { flex-shrink: 0; color: var(--el-text-color-secondary); }
   }
 }

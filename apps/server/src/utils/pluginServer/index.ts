@@ -6,6 +6,7 @@ import { translateError, translateMessage } from "@/lib/i18n";
 import { assertAppRequest, getAppOrigin } from "@/utils/mcp/control";
 import { authenticateWeb } from "@/utils/multiTenant";
 import { isEnabled } from "@/utils/multiTenant/mode";
+import { authenticateLocalRequest, requestLocalUser } from "@/utils/localAuth";
 import { isMobileLinkRequest, getMobileLinkConfig } from "@/utils/mobileLink";
 import { closeService, scheduleGatewayStop, serviceUrl } from "./gateway";
 import type { PluginOwner, PluginRuntime, PluginService } from "./types";
@@ -42,10 +43,15 @@ export function createConnection(req: Request) {
   const runtime = requireRuntime(req.app);
   const enabled = isEnabled();
   const user = req.res?.locals.multiTenantUser as { id: string; role: string } | undefined;
+  const localUser = !enabled ? requestLocalUser(req) : undefined;
   if (enabled && (!req.res?.locals.multiTenantWeb || !user)) throw Object.assign(new Error("请先登录 Toonflow"), { status: 401 });
   const origin = getAppOrigin(req);
   const deviceToken = isMobileLinkRequest(req) ? req.get("x-toonflow-device-token") ?? "" : undefined;
-  const identity = user ? `${user.role}:${user.id}` : deviceToken ? `device:${digest(deviceToken)}` : `host:${origin}`;
+  const identity = user
+    ? `${user.role}:${user.id}`
+    : localUser
+      ? `local:${localUser.role}:${localUser.id}`
+      : deviceToken ? `device:${digest(deviceToken)}` : `host:${origin}`;
   if (runtime.owners.size >= 128 || [...runtime.owners.values()].filter(owner => owner.identity === identity).length >= 8) {
     throw Object.assign(new Error("插件服务连接数量超过限制"), { status: 429 });
   }
@@ -62,6 +68,9 @@ export function createConnection(req: Request) {
         if (enabled) {
           const current = await authenticateWeb(req);
           if (!current || `${current.role}:${current.id}` !== identity) throw Object.assign(new Error("请先登录 Toonflow"), { status: 401 });
+        } else if (localUser) {
+          const current = await authenticateLocalRequest(req);
+          if (!current || `local:${current.role}:${current.id}` !== identity) throw Object.assign(new Error("请先登录本地账号"), { status: 401 });
         }
         if (deviceToken && !getMobileLinkConfig().devices.some(device => device.tokenHash === digest(deviceToken))) {
           throw Object.assign(new Error("设备未配对或授权已撤销"), { status: 401 });
@@ -111,8 +120,10 @@ async function authorizeConnection(req: Request, connectionId: string) {
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
   const tokenHash = Buffer.from(digest(token));
   const user = req.res?.locals.multiTenantUser as { id: string; role: string } | undefined;
+  const localUser = !isEnabled() ? requestLocalUser(req) : undefined;
   if (!owner || token.length !== 43 || !timingSafeEqual(tokenHash, Buffer.from(owner.tokenHash)) || owner.origin !== getAppOrigin(req)
-    || isEnabled() && (!user || `${user.role}:${user.id}` !== owner.identity)) {
+    || (isEnabled() && (!user || `${user.role}:${user.id}` !== owner.identity))
+    || (!isEnabled() && owner.identity.startsWith("local:") && (!localUser || `local:${localUser.role}:${localUser.id}` !== owner.identity))) {
     throw Object.assign(new Error("插件服务连接凭据无效"), { status: 403 });
   }
   await owner.assertActive();

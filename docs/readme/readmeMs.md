@@ -150,8 +150,7 @@
   <a href="https://github.com/HBAI-Ltd/Toonflow-app/releases">Muat Turun</a> ·
   <a href="https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf">Panduan Pengguna</a> ·
   <a href="https://api.toonflow.net/console/plugIn">Pasaran Pemalam</a> ·
-  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">Dokumentasi Pembangun</a> ·
-  <a href="https://api.toonflow.net/">Platform Model Rasmi</a>
+  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">Dokumentasi Pembangun</a>
 </p>
 
 <p align="center">
@@ -234,7 +233,7 @@ Terima kasih kepada rakan kongsi berikut kerana menyokong projek sumber terbuka 
 
 **Adakah ia percuma?** Berlesen MIT, percuma untuk dihos sendiri; API model pihak ketiga mungkin berbayar.
 
-**Model apa yang disokong?** Seedance, Seedream, MiniMax, Wan dan lain-lain terbina; boleh juga API pihak ketiga, LLM tempatan dan ComfyUI. Lihat [panduan](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf).
+**Model apa yang disokong?** Model yang tersedia bergantung pada penyedia yang anda konfigurasikan. Anda boleh menyambungkan API pihak ketiga, LLM tempatan dan ComfyUI. [panduan](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf)
 
 **Platform apa?** Windows, macOS, Linux, Android, serta Docker dan pelayan.
 
@@ -479,7 +478,7 @@ Apabila anda melihat “服务启动成功” (perkhidmatan berjaya dimulakan), 
 
 ### 4.4 Akses dan Data
 
-- Perkhidmatan ini kini menggunakan port tetap `3000`. Antara muka web dan API tidak mempunyai pengesahan log masuk yang berasingan. Untuk pemasangan pelayan, hadkan akses ke port `3000` melalui tembok api atau kumpulan keselamatan. Akses awam memerlukan proksi songsang dengan pengesahan.
+- Log masuk dengan akaun tempatan. Cipta pentadbir pertama melalui alamat gelung balik proses pelayan (port lalai `3000`). Untuk pemasangan pelayan, hadkan akses ke port `3000` melalui tembok api atau kumpulan keselamatan. Akses awam memerlukan proksi songsang dengan pengesahan.
 - Untuk akses jauh peribadi, jalankan `ssh -N -L 3000:127.0.0.1:3000 username@server-address` pada komputer anda sendiri. Kekalkan sambungan, kemudian lawati `http://127.0.0.1:3000`. Anda tidak perlu membuka port `3000` pelayan kepada internet awam.
 - Dalam pemasangan terus, tetapan, pemalam dan ruang kerja disimpan secara lalai dalam direktori `data/` repositori. Dengan Docker, semuanya disimpan pada `/app/data/` di dalam volum data. Kekalkan seluruh direktori semasa pemindahan atau sandaran. Selepas membuka halaman, pilih `myProject` dalam ruang kerja pelayan. Cipta subdirektori di bawah direktori `workspaces/` yang berkenaan untuk projek tambahan.
 - Kedua-dua kaedah pemasangan merangkumi FFmpeg sistem. Anda masih perlu mengkonfigurasikan kunci API bagi perkhidmatan model dalam antara muka.

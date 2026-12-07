@@ -45,6 +45,7 @@ description: 通过 Toonflow MCP 操作工作区、实时画布、节点、文�
 
 ## 生成媒体
 
+- 用户指定自建 ComfyUI 工作流时，从对应媒体节点的 `node:getConfig` 返回值按工作流路径选择模型。目录中缺失时，请管理员在「设置 → 媒体模型 → ComfyUI」查看连接和逐文件识别结果。
 - 用节点工具 schema 核对参数名，用 `node:getConfig` 读取可用模型与规格。视频节点返回的 `ratios` 只适用于当前模型、时长和分辨率。更换组合时，查看目标模型的 `durationResolutionMap`，或设置时长和分辨率后重新读取 `ratios`，再用 `node:setConfig` 传入单个 `ratio`。
 - 按用户请求配置提示词和引用，再触发生成。返回“已开始”只代表任务已启动，不能宣布图片或视频已生成。
 - 使用节点提供的 `node:getGenerationStatus` 确认完成、输出路径或错误；需要停止时调用 `node:cancelGeneration`，参数以节点返回的 schema 为准。其他节点未暴露这些能力时，如实报告已开始和当前可见结果，不反复触发生成充当查询。
@@ -60,7 +61,7 @@ description: 通过 Toonflow MCP 操作工作区、实时画布、节点、文�
 
 ## 管理应用与委托 Agent
 
-- 用 `searchPluginMarket` 搜索当前 Toonflow 账号的插件市场。对返回的可安装插件，向 `installMarketPlugin` 传入 `args.id` 和目标本机页面的 `target.connectionId`，等待用户在 Toonflow 确认。拒绝或取消后结束本次安装。
+- 仅在用户需要官方插件时调用 `searchPluginMarket`。若提示市场未认证，让本地管理员在「设置 → 插件市场 → 连接官方市场」完成认证；凭证由管理员在应用内输入。对返回的可安装插件，向 `installMarketPlugin` 传入 `args.id` 和目标本机页面的 `target.connectionId`，等待用户在 Toonflow 确认。拒绝或取消后结束本次安装。
 - 在插件开发工具安装并启用后，重新读取工具列表。本机 MCP 可直接用 `developPlugin` 的 `guide` 查阅 SDK。用 `build` 构建时，传入工作区绝对目录 `target.directory` 和工作区内项目相对路径 `args.path`。安装构建产物需要在已打开的工作区确认。
 - 插件、全局技能、媒体供应商、素材库和对话历史通过按需发现的应用操作管理。先用 `listAppOperations` 传入 `{ "args": {} }` 查询目录，或 `{ "args": { "name": "操作名" } }` 读取单项 schema，再用 `appOperation` 传入 `{ "args": { "name": "操作名", "parameters": {} } }` 执行。不要猜测参数，也不要把全部操作描述一次性塞进后续上下文。
 - 会话管理的工作目录由 `target.directory` 或指定连接的工作区注入，不在 `parameters` 里另设目录。安装、覆盖或卸载应符合用户请求。

@@ -1,6 +1,6 @@
 # 多租户功能接入清单
 
-2026-11-05 源码核查。用于判断下一步改造范围，不是调用流程图。本次没有修改业务代码、开放权限或运行服务。
+基于 2026-11-05 的覆盖清单，2026-12-07 更新了插件市场、遥测和官方服务移除后的调用关系。
 
 ## 先分清三个判断
 
@@ -29,10 +29,8 @@
 | 全局素材库／个性化记忆 | `/api/assets/*`、`/api/settings/personalization/*` | 仅外层鉴权与原业务检查 | 素材、memory.md、AGENTS.md 等仍为宿主全局数据 | **403** |
 | 节点／扩展／工具清单 | nodes get/files、ext list/read、tools get | 精确只读放行、配置脱敏 | 共用宿主插件安装目录，非用户独立安装和配置 | 指定只读入口可用 |
 | FFmpeg／媒体预览／浏览器工具 | `/api/ffmpeg/*`、`/api/media/preview`、`/api/browser/*` | 外层鉴权与原工作区检查 | 旧工具及进程内运行态；无统一租户配额／任务调度 | **403** |
-| 社区探索／广告／赞助／下载信息 | 六个只读 `/api/channel/community/*` | 身份鉴权和只读白名单 | **仍由 Bun 的旧 channel 请求 Toonflow 云；未应用来源映射** | 指定只读入口可用 |
-| 社区发布／旧个人云业务 | `/api/channel/*` 对应业务 | 部分仅外层鉴权，个人账号／钱包／插件等公开入口已禁用 | 原个人云凭据与业务仍保留；未形成平台社区发布或租户个人云映射 | 发布未完成；个人云管理 403 |
 | 网页搜索／抓取 | Agent → 工具插件 | Agent 外层权限；DeepSeek 专用模型搜索另有拒绝 guard | **Bun 工具直接调用 Tavily／DDG／目标网页，不受来源映射或模型计费控制** | Agent 未开放 |
-| Agent 的插件市场工具 | Agent → createPluginMarketTools | Agent 外层权限、既有安装确认 | **搜索仍取旧全局个人云 token → channel.getPlugins**；内部函数不再经过被封的 HTTP 路由 | Agent 未开放 |
+| Agent 的插件市场工具 | Agent → createPluginMarketTools | Agent 外层权限、既有安装确认 | **搜索使用宿主独立的插件市场凭证 → channel.getPlugins**；内部函数不再经过被封的 HTTP 路由 | Agent 未开放 |
 | Agent 的外部 MCP 工具 | Agent → createMcpAgentTools | Agent 外层权限 | **读取全局 conf.mcpServers → client.callTool**；未接租户来源、工具配额或统一计费 | Agent 未开放 |
 | MCP 页面控制／外部接入 | `/api/mcp/control/*`、`/mcp` | 外层权限与原 MCP 校验 | 全局 Token／connections Map；不是租户连接体系，额外 MCP 监听在开启后被拦截 | **403** |
 | 语音输入／音频转文字 | 浏览器 SpeechRecognition | 文件转写的文件读取仍经过工作区授权 | **识别不进 Bun 模型 gateway，无平台路由、报价与扣费**；是否联网由浏览器实现决定 | 取决于前端入口及浏览器支持；Agent 发起仍被 Agent 权限限制 |
@@ -56,11 +54,9 @@ Agent 内部的模型调用已经经过多租户模型网关。**未统一的主
 | 请求 | 当前情况 | 是否属于模型旁路 |
 | --- | --- | --- |
 | 语音识别／转写 | 浏览器 SpeechRecognition；代码未强制本地识别 | 属于未纳入平台模型服务的识别能力，与“音频生成”不同 |
-| 匿名统计 | 浏览器直发 `api.toonflow.net/web/telemetry/report`；受隐私开关控制，普通账号 bootstrap 不注册统计 | 不是模型请求；超管／独立创作可能发送 |
-| 社区图片／视频展示 | 浏览器读取 coverUrl／videoUrl | 是资源展示，不是模型执行 |
-| 原社区／插件预签名上传 | 获取上传授权后浏览器 PUT 到 uploadUrl | 是对象上传；相关多租户发布功能尚未完成，不能视为普通租户已开放 |
+| 插件市场预签名上传 | 获取上传授权后浏览器 PUT 到 uploadUrl | 是对象上传；相关多租户发布功能尚未完成，不能视为普通租户已开放 |
 
-内置画布节点的文件预览通常使用同源工作区读取再生成 blob URL；Markdown 图片导入、社区项目克隆等还会交 Bun 下载，不能只见 `fetch` 就判断为浏览器直连外部。动态节点／工具插件不是网络沙箱，本次结论限于核查到的仓库内置链路，不能推广为任意第三方插件均无法自行出网。
+内置画布节点的文件预览通常使用同源工作区读取再生成 blob URL；Markdown 图片导入等还会交 Bun 下载，不能只见 `fetch` 就判断为浏览器直连外部。动态节点／工具插件不是网络沙箱，本次结论限于核查到的仓库内置链路，不能推广为任意第三方插件均无法自行出网。
 
 ## 下一步需要决定的改造范围
 
@@ -81,10 +77,10 @@ Agent 内部的模型调用已经经过多租户模型网关。**未统一的主
 | Agent 模型统一执行 | [runtime/model.ts](../apps/server/src/agent/runtime/model.ts)、[runtime/requests.ts](../apps/server/src/agent/runtime/requests.ts) |
 | 画布本地执行与保存 | [canvas/index.vue](../apps/web/src/pages/workspace/panels/canvas/index.vue)、[useCanvasTools.ts](../apps/web/src/pages/workspace/panels/canvas/useCanvasTools.ts)、[workspaceFiles.ts](../apps/web/src/lib/workspaceFiles.ts) |
 | 节点统一模型请求 | [nodeAi.ts](../packages/nodeScaffold/src/nodeAi.ts)、[领域 gateway](../packages/multiTenant/gateway/index.ts) |
-| 内部工具与旧云凭据 | [agent/tools/index.ts](../apps/server/src/agent/tools/index.ts)、[pluginMarket.ts](../apps/server/src/lib/pluginMarket.ts) |
+| 内部工具与市场凭证 | [agent/tools/index.ts](../apps/server/src/agent/tools/index.ts)、[pluginMarket.ts](../apps/server/src/lib/pluginMarket.ts) |
 | 外部 MCP、全局连接与临时会话 | [mcp/servers.ts](../apps/server/src/utils/mcp/servers.ts)、[mcp/control.ts](../apps/server/src/utils/mcp/control.ts)、[singleAgent/index.ts](../apps/server/src/utils/singleAgent/index.ts) |
 | 搜索／抓取 | [webSearch](../packages/tools/webSearch/src/index.ts)、[webFetch](../packages/tools/webFetch/src/index.ts) |
-| 社区仍用旧 channel；来源仍草稿 | [channelRequest.ts](../apps/server/src/lib/channelRequest.ts)、[channel/index.ts](../apps/server/src/utils/channel/index.ts)、[sourceMapping/index.ts](../packages/multiTenant/sourceMapping/index.ts) |
-| 浏览器识别、统计启用条件 | [asr/index.ts](../packages/asr/src/index.ts)、[anonymousData.ts](../apps/web/src/lib/anonymousData.ts)、[creation bootstrap](../apps/web/src/bootstrap/creation.ts) |
+| 插件市场渠道；来源映射仍为草稿 | [channelRequest.ts](../apps/server/src/lib/channelRequest.ts)、[channel/index.ts](../apps/server/src/utils/channel/index.ts)、[sourceMapping/index.ts](../packages/multiTenant/sourceMapping/index.ts) |
+| 浏览器识别与创作端启动 | [asr/index.ts](../packages/asr/src/index.ts)、[creation bootstrap](../apps/web/src/bootstrap/creation.ts) |
 
 完整 HTTP 地址仍可查 [API 路由清单](apiRouterRoutes.md)；该清单的“接口存在”不等于本表中的“已完成多租户适配”。

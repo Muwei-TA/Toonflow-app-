@@ -150,8 +150,7 @@
   <a href="https://github.com/HBAI-Ltd/Toonflow-app/releases">Unduh</a> ·
   <a href="https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf">Panduan Pengguna</a> ·
   <a href="https://api.toonflow.net/console/plugIn">Marketplace Plugin</a> ·
-  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">Dokumentasi Pengembang</a> ·
-  <a href="https://api.toonflow.net/">Platform Model Resmi</a>
+  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">Dokumentasi Pengembang</a>
 </p>
 
 <p align="center">
@@ -234,7 +233,7 @@ Terima kasih kepada para mitra berikut atas dukungannya untuk proyek sumber terb
 
 **Apakah gratis?** Berlisensi MIT, gratis di-host sendiri; API model pihak ketiga bisa berbayar.
 
-**Model apa yang didukung?** Seedance, Seedream, MiniMax, Wan, dan lainnya bawaan; bisa juga API pihak ketiga, LLM lokal, dan ComfyUI. Lihat [panduan](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf).
+**Model apa yang didukung?** Model yang tersedia bergantung pada penyedia yang Anda konfigurasikan. Anda dapat menghubungkan API pihak ketiga, LLM lokal, dan ComfyUI. [panduan](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf)
 
 **Platform apa saja?** Windows, macOS, Linux, Android, serta Docker dan server.
 
@@ -479,7 +478,7 @@ Ketika muncul “服务启动成功” (layanan berhasil dimulai), buka `http://
 
 ### 4.4 Akses dan Data
 
-- Layanan saat ini menggunakan port tetap `3000`. Antarmuka web dan API tidak memiliki autentikasi masuk tersendiri. Untuk instalasi server, batasi akses ke port `3000` melalui firewall atau grup keamanan. Akses publik memerlukan reverse proxy dengan autentikasi.
+- Masuk dengan akun lokal. Buat administrator pertama melalui alamat loopback proses server (port bawaan `3000`). Untuk instalasi server, batasi akses ke port `3000` melalui firewall atau grup keamanan. Akses publik memerlukan reverse proxy dengan autentikasi.
 - Untuk akses jarak jauh pribadi, jalankan `ssh -N -L 3000:127.0.0.1:3000 username@server-address` di komputer Anda sendiri. Biarkan koneksi tetap terbuka, lalu kunjungi `http://127.0.0.1:3000`. Anda tidak perlu membuka port `3000` server ke internet publik.
 - Pada instalasi langsung, pengaturan, plugin, dan ruang kerja secara bawaan disimpan dalam direktori `data/` repositori. Dengan Docker, semuanya disimpan di `/app/data/` di dalam volume data. Pertahankan seluruh direktori saat migrasi atau pencadangan. Setelah membuka halaman, pilih `myProject` di ruang kerja server. Buat subdirektori di dalam direktori `workspaces/` yang sesuai untuk proyek tambahan.
 - Kedua metode instalasi sudah menyertakan FFmpeg sistem. Anda tetap perlu mengonfigurasi kunci API layanan model melalui antarmuka.

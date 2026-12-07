@@ -7,6 +7,7 @@ import { getRuntimePlatform } from "@/lib/platform";
 
 export function isLocalHostRequest(req: Request) {
   if (isMobileLinkRequest(req) || req.res?.locals.multiTenantWeb || req.res?.locals.multiTenantUser?.role === "user") return false;
+  if (req.res?.locals.localAuthUser?.role === "user") return false;
   if (conf.get("settings", {}).multiTenantEnabled === true && req.res?.locals.multiTenantUser?.role !== "admin") return false;
   const localAddress = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress ?? "") && req.get("x-toonflow-local-client") !== "0";
   const localHost = ["localhost", "127.0.0.1", "[::1]"].includes(req.hostname);
@@ -15,12 +16,18 @@ export function isLocalHostRequest(req: Request) {
 
 export async function getWorkspaceRoot(req: Request) {
   const user = req.res?.locals.multiTenantUser;
+  const localUser = req.res?.locals.localAuthUser as { id: string; role: string } | undefined;
   if (req.res?.locals.multiTenantWeb && !user) throw Object.assign(new Error("请先登录 Toonflow"), { status: 401 });
-  if (user?.role === "user" && !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(user.id)) {
+  const scopedUser = user?.role === "user"
+    ? { prefix: "multiTenant", id: user.id }
+    : localUser?.role === "user"
+      ? { prefix: "localUsers", id: localUser.id }
+      : null;
+  if (scopedUser && !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(scopedUser.id)) {
     throw Object.assign(new Error("账号工作区身份无效"), { status: 403 });
   }
   let root = await realpath(dirname(conf.path));
-  const parts = user?.role === "user" ? ["multiTenant", "workspaces", user.id] : ["workspaces"];
+  const parts = scopedUser ? [scopedUser.prefix, "workspaces", scopedUser.id] : ["workspaces"];
   for (const part of parts) {
     const path = resolve(root, part);
     try { await mkdir(path, { mode: 0o700 }); }
@@ -47,8 +54,9 @@ export function isLocalWorkspaceRequest(req: Request) {
 export async function resolveWorkspace(req: Request, path: string) {
   if (!isAbsolute(path)) throw Object.assign(new Error("工作目录必须是绝对路径"), { status: 400 });
   const user = req.res?.locals.multiTenantUser;
+  const localUser = req.res?.locals.localAuthUser as { id: string; role: string } | undefined;
   if (req.res?.locals.multiTenantWeb && !user) throw Object.assign(new Error("请先登录 Toonflow"), { status: 401 });
-  const userRoot = user?.role === "user" ? await getWorkspaceRoot(req) : null;
+  const userRoot = user?.role === "user" || localUser?.role === "user" ? await getWorkspaceRoot(req) : null;
   if (userRoot) {
     const offset = relative(userRoot, resolve(path));
     if (offset === ".." || offset.startsWith(`..${sep}`) || isAbsolute(offset)) {
