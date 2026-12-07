@@ -44,11 +44,8 @@ watch(() => [tool.name, tool.question?.callId] as const, async ([name], previous
   let active = true;
   onCleanup(() => { active = false; });
   rendererError.value = "";
-  if (name === "installMarketPlugin" && !toolSessionId) {
-    renderer.value = marketInstallApproval;
-    return;
-  }
   if (["subAgent", "exit_plan_mode", "getGoal", "updateGoal", "manageAutomation"].includes(name)) { renderer.value = undefined; return; }
+  if (name === "installMarketPlugin") { renderer.value = marketInstallApproval; return; }
   if (name !== previous?.[0]) renderer.value = getCachedToolComponent(name);
   const initialRenderer = renderer.value;
   try {

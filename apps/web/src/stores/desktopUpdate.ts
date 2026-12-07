@@ -5,10 +5,9 @@ import { settings } from "@/stores/settings";
 import { actualPlatform } from "@/lib/platform";
 
 export const desktopAutoUpdate = computed(() => settings.value.desktopAutoUpdate !== false);
-export const desktopUpdateCustomUrl = computed(() => typeof settings.value.desktopUpdateCustomUrl === "string" ? settings.value.desktopUpdateCustomUrl : "");
-export const desktopUpdateSource = computed(() => settings.value.desktopUpdateSource === "custom" && desktopUpdateCustomUrl.value ? "custom"
-  : settings.value.desktopUpdateSource === "github" ? "github" : "official");
-export const desktopUpdateKey = computed(() => desktopUpdateSource.value === "custom" ? `custom:${desktopUpdateCustomUrl.value}` : desktopUpdateSource.value);
+export const desktopUpdateCustomUrl = computed(() => typeof settings.value.desktopUpdateCustomUrl === "string" ? settings.value.desktopUpdateCustomUrl.trim() : "");
+export const desktopUpdateSource = computed(() => "custom" as const);
+export const desktopUpdateKey = computed(() => `custom:${desktopUpdateCustomUrl.value}`);
 export const desktopUpdateSnapshot = shallowRef<updateSnapshot | null>(null);
 export const desktopUpdateAction = ref<"read" | "check" | "download" | "apply" | null>(null);
 export const desktopUpdateChecking = computed(() => desktopUpdateAction.value === "check");
@@ -113,7 +112,7 @@ export function registerDesktopAutoUpdate() {
 export async function startDesktopUpdate() {
   const source = desktopUpdateKey.value;
   let snapshot = await runDesktopUpdate("read");
-  if (!desktopAutoUpdate.value || desktopUpdateKey.value !== source || snapshot.channel === "dev"
+  if (!desktopAutoUpdate.value || !desktopUpdateCustomUrl.value || desktopUpdateKey.value !== source || snapshot.channel === "dev"
     || snapshot.updating || snapshot.updateReady || snapshot.installFailure) return snapshot;
   snapshot = await runDesktopUpdate("check");
   if (!desktopAutoUpdate.value || desktopUpdateKey.value !== source || snapshot.channel === "dev" || snapshot.error

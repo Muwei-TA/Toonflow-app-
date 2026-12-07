@@ -3,6 +3,7 @@ import { z } from "zod";
 import { toolNameSchema } from "@toonflow/tools-scaffold/runtime";
 import { addMediaProvider, mediaModelsSchema, mediaProviderFileSchema, validateMediaProviderSource } from "@/utils/media/provider";
 import { getAppRequestHeaders, getMcpRuntime } from "@/utils/mcp/runtime";
+import { getInternalAuthHeaders } from "@/utils/localAuth";
 import { installNode, installRemotePlugin, installSkill, installTool } from "@/utils/plugins/install";
 
 const maxBytes = 20 * 1024 * 1024;
@@ -170,7 +171,8 @@ export async function runAppOperation(name: string, parameters: Record<string, u
   const origin = getMcpRuntime().appOrigin;
   if (!origin) throw new Error("Toonflow 服务尚未就绪");
   const url = new URL(operation.path, origin);
-  const headers: Record<string, string> = { ...getAppRequestHeaders(), "x-toonflow-workspace": "1", Origin: origin, Referer: `${origin}/`, "Accept-Language": getLocale() };
+  const internalHeaders = ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname) ? getInternalAuthHeaders() : {};
+  const headers: Record<string, string> = { ...internalHeaders, ...getAppRequestHeaders(), "x-toonflow-workspace": "1", Origin: origin, Referer: `${origin}/`, "Accept-Language": getLocale() };
   let body: string | ArrayBuffer | undefined;
   if (operation.name === "saveAsset") {
     url.searchParams.set("path", args.path as string);

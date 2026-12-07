@@ -17,7 +17,7 @@ type State = { configuration: Configuration; revision: number };
 
 function fail(message: string, status: number): never { throw Object.assign(new Error(message), { status }); }
 function snapshot(state: State): ModelRoutingSnapshot {
-  return { routes: state.configuration.routes, revision: state.revision, cloudConfigured: !!state.configuration.cloudCipher };
+  return { routes: state.configuration.routes, revision: state.revision };
 }
 
 export function createModelRouting(dataDirectory: string) {
@@ -39,7 +39,20 @@ export function createModelRouting(dataDirectory: string) {
   async function readState(db?: AdminDatabase): Promise<State> {
     const record = await db?.getModelRouting();
     if (!record) return { configuration: { routes: [] }, revision: 0 };
-    const parsed = storedSchema.safeParse(record);
+    // ACT: 兼容升级前数据库中的历史官方云模型路由，读取时过滤已移除的 toonflowCloud 条目，不主动删库。
+    const rawConfig = record.configuration && typeof record.configuration === "object"
+      ? record.configuration as Record<string, unknown>
+      : undefined;
+    const normalizedRecord = rawConfig && Array.isArray(rawConfig.routes)
+      ? {
+          ...record,
+          configuration: {
+            ...rawConfig,
+            routes: rawConfig.routes.filter(route => !(route && typeof route === "object" && (route as { target?: unknown }).target === "toonflowCloud")),
+          },
+        }
+      : record;
+    const parsed = storedSchema.safeParse(normalizedRecord);
     if (!parsed.success) fail("模型路由配置无效，请检查数据库记录", 503);
     return parsed.data;
   }
@@ -66,19 +79,6 @@ export function createModelRouting(dataDirectory: string) {
       const retained = new Set(values.map(route => route.id));
       if (state.configuration.routes.some(route => !retained.has(route.id))) fail("不能移除已有模型路由，请改为停用", 400);
       return write(db, { ...state.configuration, routes: values }, revision);
-    },
-    async readCloud(expectedRevision?: number): Promise<Record<string, unknown> | null> {
-      const state = await readState(await getDatabase());
-      if (expectedRevision !== undefined && state.revision !== z.number().int().min(0).max(2147483647).parse(expectedRevision)) {
-        fail("模型路由已被更新，请重新加载后再保存", 409);
-      }
-      return state.configuration.cloudCipher ? secret.open(state.configuration.cloudCipher, "cloud") : null;
-    },
-    async saveCloud(payload: Record<string, unknown>, expectedRevision: number): Promise<ModelRoutingSnapshot> {
-      const revision = modelRoutingRevisionSchema.parse(expectedRevision);
-      const { db, state } = await editableState(revision);
-      const cloudCipher = await secret.seal(payload, "cloud");
-      return write(db, { ...state.configuration, cloudCipher }, revision);
     },
     async readProviders(expectedRevision?: number): Promise<Record<string, unknown> | null> {
       const state = await readState(await getDatabase());

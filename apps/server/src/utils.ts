@@ -7,7 +7,6 @@ import * as mediaGeneration from "@/utils/media/generation";
 import * as mediaSchemas from "@/utils/media/schemas";
 import * as mediaTasks from "@/utils/media/tasks";
 import * as mediaProvider from "@/utils/media/provider";
-import * as builtinProvider from "@/utils/media/builtin";
 import * as mediaBilling from "@/utils/media/billing";
 import * as mediaPreview from "@/utils/media/preview";
 import * as ffmpeg from "@/utils/ffmpeg";
@@ -41,6 +40,7 @@ import * as a2aSettings from "@/agent/a2a/settings";
 import * as personalization from "@/utils/personalization";
 import * as mentionFiles from "@/agent/mentionFiles";
 import * as channel from "@/utils/channel";
+import * as localAuth from "@/utils/localAuth";
 import * as multiTenant from "@/utils/multiTenant";
 import * as pluginServer from "@/utils/pluginServer";
 
@@ -54,7 +54,6 @@ export default {
   mediaSchemas,
   mediaTasks,
   mediaProvider,
-  builtinProvider,
   mediaBilling,
   mediaPreview,
   ffmpeg,
@@ -91,6 +90,7 @@ export default {
   personalization,
   mentionFiles,
   channel,
+  localAuth,
   multiTenant,
   pluginServer,
 };

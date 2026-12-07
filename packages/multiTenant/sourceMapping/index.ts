@@ -32,7 +32,11 @@ export function createSourceMapping(dataDirectory: string) {
       const db = await getDatabase();
       const record = await db?.getSourceMapping();
       if (!record) return { mappings: getDefaultSourceMapping(), revision: 0, applied: false };
-      const parsed = storedSourceMappingSchema.safeParse(record);
+      // ACT: 兼容升级前数据库中可能保存的旧官方云映射值，只读规范化回退为 backend，不删除历史记录。
+      const rawMappings = record.mappings && typeof record.mappings === "object"
+        ? Object.fromEntries(Object.entries(record.mappings).map(([key, value]) => [key, value === "toonflowCloud" ? "backend" : value]))
+        : record.mappings;
+      const parsed = storedSourceMappingSchema.safeParse({ ...record, mappings: rawMappings });
       if (!parsed.success) throw Object.assign(new Error("数据源映射配置无效，请检查数据库记录"), { status: 503 });
       return { ...parsed.data, applied: false };
     },

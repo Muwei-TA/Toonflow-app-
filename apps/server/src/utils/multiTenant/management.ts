@@ -21,11 +21,6 @@ export async function saveModelRouting(req: Request, input: ModelRoute[], expect
   return modelGateway.save(input, expectedRevision);
 }
 
-export async function configureModelCloud(req: Request, token: string | undefined, expectedRevision: number, signal: AbortSignal) {
-  await authorize(req);
-  return modelGateway.configureCloud(token, expectedRevision, signal);
-}
-
 export async function getModelProviders(req: Request) {
   await authorize(req);
   return modelGateway.getProviders();

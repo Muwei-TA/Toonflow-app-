@@ -23,14 +23,14 @@ const config = new conf<{ settings: Record<string, unknown>; pluginInstalledAt: 
 export function removeLegacySettings(settings: Record<string, unknown>) {
   let changed = false;
   // ACT: 只清理已废弃字段，保留其他设置和插件配置。
-  for (const [record, key] of [[settings, "developerConfirmed"], [settings, "network"],[settings.general, "systemPrompt"], [settings.stores, "toonflow.developer"]] as const) {
+  for (const [record, key] of [[settings, "developerConfirmed"], [settings, "network"], [settings, "toonflowAccount"], [settings, "toonflowProvider"], [settings, "privacy"], [settings.general, "systemPrompt"], [settings.stores, "toonflow.developer"]] as const) {
     if (record && typeof record === "object" && !Array.isArray(record) && Object.hasOwn(record, key)) {
       Reflect.deleteProperty(record, key);
       changed = true;
     }
   }
   if (Array.isArray(settings.customProviders)) {
-    const providers = settings.customProviders.filter(item => typeof item?.id !== "string" || item.id.toLowerCase() !== "tfrouter");
+    const providers = settings.customProviders.filter(item => typeof item?.id !== "string" || !["tfrouter", "toonflow"].includes(item.id.toLowerCase()));
     if (providers.length !== settings.customProviders.length) {
       settings.customProviders = providers;
       changed = true;
@@ -39,7 +39,7 @@ export function removeLegacySettings(settings: Record<string, unknown>) {
   const mediaConfigs = settings.mediaProviderConfigs;
   if (mediaConfigs && typeof mediaConfigs === "object" && !Array.isArray(mediaConfigs)) {
     for (const id of Object.keys(mediaConfigs)) {
-      if (id.toLowerCase() !== "tfrouter") continue;
+      if (!["tfrouter", "toonflow"].includes(id.toLowerCase())) continue;
       Reflect.deleteProperty(mediaConfigs, id);
       changed = true;
     }

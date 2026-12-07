@@ -2,7 +2,7 @@ import logger from "morgan";
 import express from "express";
 import cors from "cors";
 import { dirname, resolve } from "node:path";
-import { lstat, readdir, unlink } from "@toonflow/file";
+import { lstat, readFile, readdir, unlink } from "@toonflow/file";
 import type { Request, Response, NextFunction } from "express";
 import buildRoute from "@/core";
 import { errorFromCause } from "@/lib/responseFormat";
@@ -47,12 +47,22 @@ export async function createApp({
   });
   if (providerDirectoryInfo) {
     if (providerDirectoryInfo.isSymbolicLink() || !providerDirectoryInfo.isDirectory()) throw new Error("供应商目录不能是符号链接或文件");
-    // ACT: 仅迁移清理已移除的内置适配文件；不递归删除目录，不改其他用户供应商。
+    // ACT: 仅迁移清理已移除的内置/官方账号适配文件；不递归删除目录，不改其他用户供应商。
     for (const file of await readdir(providerDirectory, { withFileTypes: true })) {
-      if (file.name.toLowerCase() !== "tfrouter.ts" || (!file.isFile() && !file.isSymbolicLink())) continue;
-      await unlink(resolve(providerDirectory, file.name)).catch((error: NodeJS.ErrnoException) => {
-        if (error.code !== "ENOENT") throw error;
-      });
+      const lower = file.name.toLowerCase();
+      if (!file.isFile() && !file.isSymbolicLink()) continue;
+      if (lower === "tfrouter.ts") {
+        await unlink(resolve(providerDirectory, file.name)).catch((error: NodeJS.ErrnoException) => {
+          if (error.code !== "ENOENT") throw error;
+        });
+      } else if (lower === "toonflow.ts" && file.isFile()) {
+        const content = await readFile(resolve(providerDirectory, file.name), "utf8").catch(() => "");
+        if (content.startsWith("// Toonflow account provider\n")) {
+          await unlink(resolve(providerDirectory, file.name)).catch((error: NodeJS.ErrnoException) => {
+            if (error.code !== "ENOENT") throw error;
+          });
+        }
+      }
     }
   }
   setLocaleFallback(() => normalizeLocale((conf.get("settings", {}).ui as { language?: unknown } | undefined)?.language)
@@ -88,11 +98,13 @@ export async function createApp({
     await buildRoute();
     app.use(logger("dev"));
   }
-  app.use(cors());
+  app.use(cors({ origin: false }));
   app.use(languageRequest);
   const { initializeMultiTenantRuntime, multiTenantAccess } = await import("@/utils/multiTenant/runtime");
   initializeMultiTenantRuntime(app);
   app.use(multiTenantAccess);
+  const { localAuthAccess } = await import("@/utils/localAuth");
+  app.use(localAuthAccess);
   const { initializePluginServerRuntime } = await import("@/utils/pluginServer");
   initializePluginServerRuntime(app);
   app.use("/api/pluginServer/message", express.json({ limit: "12mb" }));

@@ -8,11 +8,8 @@
           </button>
         </nav>
         <div class="marketLinks">
-          <el-button tag="a" href="https://api.toonflow.net/console/plugIn" target="_blank" rel="noopener noreferrer" size="small" text :icon="IconExternalLink">
-            网页版市场
-          </el-button>
-          <el-button tag="a" href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd" target="_blank" rel="noopener noreferrer" size="small" text :icon="IconBook">
-            开发者文档
+          <el-button size="small" :type="accountToken ? 'success' : 'primary'" plain :icon="IconKey" @click="authVisible = true">
+            {{ accountToken ? (marketUserName ? `市场已连接：${marketUserName}` : "官方市场已连接") : "连接官方市场" }}
           </el-button>
         </div>
       </div>
@@ -28,7 +25,7 @@
             plain
             :icon="IconCloudUpload"
             :disabled="!accountToken"
-            :title="accountToken ? '上传插件到市场' : '请先在账号与余额中登录'"
+            :title="accountToken ? '上传插件到市场' : '请先点击右上角「连接官方市场」完成认证'"
             @click="openUpload()">上传插件</el-button>
           <template v-if="activeTab === 'installed'">
             <el-button size="small" type="primary" :icon="IconUpload" :loading="installing" aria-label="安装本地插件" @click="pluginFileInput?.click()">
@@ -82,7 +79,9 @@
         </el-alert>
         <p v-if="checkingPluginExistence" class="listStatus" role="status">正在检查插件是否已在市场中…</p>
       </template>
-      <el-alert v-else-if="!accountToken" class="loadError" title="请先在账号与余额中登录 Toonflow 账号，再浏览和收藏插件。" type="info" :closable="false" showIcon />
+      <el-alert v-else-if="!accountToken" class="loadError" title="官方插件市场需要官方访问凭证；点击下方按钮即可仅针对插件市场完成认证（不会启用充值、广告或云端模型）。" type="info" :closable="false" showIcon>
+        <el-button size="small" type="primary" @click="authVisible = true">连接官方市场</el-button>
+      </el-alert>
       <el-alert v-else-if="marketError" class="loadError" :title="marketError" type="error" :closable="false" showIcon>
         <el-button size="small" @click="marketRefreshKey++">重试</el-button>
       </el-alert>
@@ -111,9 +110,9 @@
                 <component :is="pluginTypes[plugin.type].icon" :size="18" aria-hidden="true" />
                 <span class="pluginTitle">{{ plugin.displayName }}</span>
                 <a
-                  v-if="plugin.github"
+                  v-if="safeExternalUrl(plugin.github)"
                   class="repoLink"
-                  :href="plugin.github"
+                  :href="safeExternalUrl(plugin.github)"
                   target="_blank"
                   rel="noopener noreferrer"
                   :aria-label="`${plugin.displayName} 的 GitHub`"
@@ -293,6 +292,7 @@
         :pagerCount="5"
         layout="total, prev, pager, next"
         size="small" />
+      <marketAuthDialog v-model="authVisible" @authenticated="marketRefreshKey++; pluginExistenceRefreshKey++" />
       <pluginConfigDialog v-if="selectedConfigPlugin" v-model="configVisible" :plugin="selectedConfigPlugin" :canManage="canConfigurePlugin(selectedConfigPlugin)" />
       <uploadPluginDialog
         v-if="uploadVisible"
@@ -363,14 +363,15 @@ import { translate } from "@toonflow/i18n/vue";
 import axios from "axios";
 import parse from "semver/functions/parse";
 import { computed, defineAsyncComponent, markRaw, onMounted, onBeforeUnmount, ref, watch } from "vue";
-import { IconBox, IconBook, IconTool, IconFileText, IconExternalLink, IconSparkles2, IconUpload, IconCloudUpload, IconShare, IconStar, IconStarFilled, IconLink, IconSettings, IconCopy } from "@tabler/icons-vue";
+import { IconBox, IconBook, IconTool, IconFileText, IconExternalLink, IconSparkles2, IconUpload, IconCloudUpload, IconShare, IconStar, IconStarFilled, IconLink, IconSettings, IconCopy, IconKey } from "@tabler/icons-vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { toonflowAccountToken as accountToken } from "@/stores/settings";
+import { pluginMarketToken as accountToken, pluginMarketUserName as marketUserName } from "@/stores/settings";
 import http from "@/lib/http";
 import videoPlayer from "@/components/videoPlayer.vue";
 import type { Plugin as MarketPlugin } from "@toonflow/server/channel";
 import saveFile from "@/lib/saveFile";
 import { writeClipboardText } from "@/lib/clipboard";
+import marketAuthDialog from "./marketAuthDialog.vue";
 import pluginConfigDialog from "./pluginConfigDialog.vue";
 import uploadPluginDialog from "./uploadPluginDialog.vue";
 import { getPluginExistence } from "./marketUpload";
@@ -401,7 +402,8 @@ const tabs = {
   ffmpeg: "FFmpeg",
   get localModels() { return translate("本地模型"); },
 } as const;
-const activeTab = ref<keyof typeof tabs>("discover");
+const activeTab = ref<keyof typeof tabs>("installed");
+const authVisible = ref(false);
 const isMarketTab = computed(() => activeTab.value === "discover");
 const marketPage = ref(1);
 const marketPageSize = 20;
@@ -497,6 +499,16 @@ const requestHeaders = { "x-toonflow-workspace": "1" };
 function getPluginTagStyle(color: string) {
   const backgroundColor = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(color) ? color : "#0052D9";
   return { backgroundColor, borderColor: backgroundColor, color: "#FFFFFF" };
+}
+
+function safeExternalUrl(value?: string) {
+  if (!value) return "";
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : "";
+  } catch {
+    return "";
+  }
 }
 
 const searchQuery = ref("");
@@ -738,7 +750,7 @@ function applySearch() {
 }
 
 function errorMessage(error: unknown, fallback: string) {
-  if (error instanceof Error && "status" in error && error.status === 401) return translate("账号登录已失效，请到账号与余额重新登录");
+  if (error instanceof Error && "status" in error && error.status === 401) return translate("官方插件市场认证已失效，请点击右上角重新连接官方市场");
   if (axios.isAxiosError(error)) return typeof error.response?.data?.message === "string" ? error.response.data.message : fallback;
   return error instanceof Error ? error.message : fallback;
 }

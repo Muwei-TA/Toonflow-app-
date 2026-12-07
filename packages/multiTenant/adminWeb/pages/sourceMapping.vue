@@ -2,7 +2,7 @@
   <article class="sourceMappingPage">
     <header class="pageHeading">
       <h1>{{ translate("数据源映射") }}</h1>
-      <p>{{ translate("为业务能力选择由多租户后端处理，或经后端转发至 Toonflow 云端。") }}</p>
+      <p>{{ translate("当前所有业务能力均由本地多租户后端独立处理。") }}</p>
     </header>
     <el-alert class="draftNotice" :title="translate('本页保存其他业务来源草稿；模型请求使用“模型路由”中的已启用映射。')" type="info" :closable="false" showIcon />
     <el-alert v-if="requestError" class="requestError" :title="requestError" type="error" :closable="false" showIcon />
@@ -15,7 +15,6 @@
         </div>
         <el-select :id="`sourceMapping${item.key}`" v-model="mappings[item.key]" :aria-label="item.label" :aria-describedby="`sourceMappingDescription${item.key}`">
           <el-option value="backend" :label="translate('多租户后端处理')" />
-          <el-option value="toonflowCloud" :label="translate('Toonflow 云端')" />
         </el-select>
       </div>
     </el-form>
@@ -46,7 +45,7 @@ const emit = defineEmits<{ sessionExpired: [] }>();
 const capabilities = computed(() => [
   { key: "providers", label: translate("供应商来源"), description: translate("文本与媒体供应商来源。") },
   { key: "plugins", label: translate("插件市场"), description: translate("插件目录与市场数据。") },
-  { key: "community", label: translate("社区内容"), description: translate("作品、广告与赞助等社区内容。") },
+  { key: "community", label: translate("扩展内容"), description: translate("扩展数据源与自定义内容。") },
 ] satisfies { key: keyof SourceMapping; label: string; description: string }[]);
 const mappings = ref<SourceMapping | null>(null);
 const savedMappings = ref<SourceMapping | null>(null);
