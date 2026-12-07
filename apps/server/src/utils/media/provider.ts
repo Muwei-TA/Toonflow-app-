@@ -676,7 +676,8 @@ export async function loadMediaProviderSource(source: string, config: Record<str
       catch (error) {
         const info = error as { name?: unknown; message?: unknown; code?: unknown; status?: unknown } | null;
         if (signal?.aborted || info?.name === "AbortError") throw error;
-        let message = mediaErrorMessage(error, provider.config);
+        const taskFailed = retiredCloudTask && name === "resumeTask" && !overlappingRequests && failure?.taskFailed === true && info?.code === undefined;
+        let message = mediaErrorMessage(error, provider.config) || (taskFailed ? "媒体生成失败" : "");
         if (!message) throw error;
         // ACT: 只补充串行请求中匹配的错误；并发时无法精确关联响应，由适配器使用 errorMessage 提取。
         const matchesFailure = failure?.status !== undefined
@@ -685,10 +686,10 @@ export async function loadMediaProviderSource(source: string, config: Record<str
         if (!overlappingRequests && failure?.message && matchesFailure) {
           message = [...new Set([...message.split("\n"), ...failure.message.split("\n")])].join("\n").slice(0, 4000);
         }
-        if (message === (typeof error === "string" ? error : info?.message)) throw error;
+        if (message === (typeof error === "string" ? error : info?.message) && !taskFailed) throw error;
         throw Object.assign(new Error(message), typeof error === "object" ? error : undefined, {
           message, cause: error,
-          ...(typeof info?.code === "string" ? { code: info.code } : {}),
+          ...(taskFailed ? { code: "MEDIA_TASK_FAILED" } : typeof info?.code === "string" ? { code: info.code } : {}),
           ...(typeof info?.status === "number" ? { status: info.status } : {}),
         });
       }

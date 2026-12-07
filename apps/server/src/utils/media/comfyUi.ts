@@ -91,12 +91,18 @@ async function discover(connection: Connection, key: string, fresh: boolean) {
       const workflow = compileWorkflow(await json(response), catalog);
       const issues: string[] = [];
       const valid = new Map<MediaKind, string[]>();
+      const saved = (id: string) => !workflow.prompt[id]!.class_type.startsWith("Preview");
+      const savedInputs = new Set<string>();
+      const links = (node: Workflow["prompt"][string]) => Object.values(node.inputs)
+        .filter(value => Array.isArray(value) && value.length === 2 && typeof value[0] === "string" && Number.isInteger(value[1]))
+        .map(value => JSON.stringify(value));
       for (const [type, outputs] of workflow.outputs) {
         const ids = outputs.filter(id => {
           try {
             const branch = workflowBranch(workflow.prompt, [id], workflow.issues);
             const unavailable = Object.values(branch).find(node => !Object.hasOwn(catalog, node.class_type));
             if (unavailable) throw new Error(`ComfyUI: ${unavailable.class_type} unavailable`);
+            if (saved(id)) for (const node of Object.values(branch)) for (const link of links(node)) savedInputs.add(link);
             return true;
           } catch (cause) {
             issues.push(`${type} #${id}: ${cause instanceof Error ? cause.message : "Invalid branch"}`);
@@ -105,11 +111,11 @@ async function discover(connection: Connection, key: string, fresh: boolean) {
         });
         if (ids.length) valid.set(type, ids);
       }
-      const saved = (id: string) => !workflow.prompt[id]!.class_type.startsWith("Preview");
-      const hasSaved = [...valid.values()].some(ids => ids.some(saved));
+
       workflow.outputs.clear();
       for (const [type, ids] of valid) {
-        const outputs = hasSaved ? ids.filter(saved) : ids;
+        const outputs = ids.some(saved) ? ids.filter(saved) : ids.filter(id =>
+          !links(workflow.prompt[id]!).some(link => savedInputs.has(link)));
         if (!outputs.length) continue;
         workflow.outputs.set(type, outputs);
         const branch = workflowBranch(workflow.prompt, outputs, workflow.issues);

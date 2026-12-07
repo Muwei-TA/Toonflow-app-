@@ -90,6 +90,9 @@ const adminOnlyPrefixes = [
 
 const adminOnlyExactRoutes = new Set([
   "PUT:/api/auth/settings",
+  "POST:/api/desktop/plugins/install",
+  "POST:/api/ffmpeg/download",
+  "POST:/api/ffmpeg/cancel",
   "POST:/api/desktop/update/check",
   "POST:/api/desktop/update/download",
   "POST:/api/desktop/update/apply",
