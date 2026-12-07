@@ -187,7 +187,7 @@ async function launch(record: StoredTask, now: number) {
   const current = owner && await activeLocalIdentity(owner.id);
   if (!started || isEnabled() || !readStore().includes(record)) return;
   // 历史宿主任务没有可验证的账号，由管理员在工作区确认后重新启用。
-  if (!owner || !current || (owner.role === "admin" && current.role !== "admin")
+  if (!owner || !current || owner.role !== current.role
     || !permitsDirectory(owner, directory)) {
     replaceTask(task.id, { ...record, manual: false, task: { ...task, enabled: false, nextRunAt: null, revision: task.revision + 1 } });
     return;
