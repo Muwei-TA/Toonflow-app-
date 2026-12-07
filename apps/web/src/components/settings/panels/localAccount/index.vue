@@ -75,6 +75,7 @@
             <span>{{ formatTime(row.lastLoginAt) }}</span>
           </template>
         </el-table-column>
+        <!-- @vue-generic {LocalManagedUser} -->
         <el-table-column label="操作" width="230" fixed="right">
           <template #default="{ row }">
             <div class="rowActions">

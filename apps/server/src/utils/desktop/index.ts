@@ -165,10 +165,10 @@ export async function checkDesktopUpdate(req: Request): Promise<void> {
   const state = getDesktopState(req);
   if (state.checkingUpdate || state.downloadingUpdate || state.applyingUpdate)
     throw Object.assign(new Error("更新操作正在执行，请稍后再试。"), { status: 409 });
-  state.checkingUpdate = true;
-  state.updateError = "";
   const updateBaseUrl = getUpdateBaseUrl();
   if (!updateBaseUrl) throw Object.assign(new Error("请先在设置中配置有效的自定义私有更新源地址"), { status: 400 });
+  state.checkingUpdate = true;
+  state.updateError = "";
   state.checkedBaseUrl = undefined;
   state.lastBaseUrl = updateBaseUrl;
   try {

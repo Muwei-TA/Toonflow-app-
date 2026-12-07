@@ -29,8 +29,12 @@ export function removeLegacySettings(settings: Record<string, unknown>) {
       changed = true;
     }
   }
+  if (settings.desktopUpdateSource === "official" || settings.desktopUpdateSource === "github") {
+    delete settings.desktopUpdateSource;
+    changed = true;
+  }
   if (Array.isArray(settings.customProviders)) {
-    const providers = settings.customProviders.filter(item => typeof item?.id !== "string" || !["tfrouter", "toonflow"].includes(item.id.toLowerCase()));
+    const providers = settings.customProviders.filter(item => typeof item?.id !== "string" || item.id.toLowerCase() !== "tfrouter");
     if (providers.length !== settings.customProviders.length) {
       settings.customProviders = providers;
       changed = true;
@@ -39,7 +43,7 @@ export function removeLegacySettings(settings: Record<string, unknown>) {
   const mediaConfigs = settings.mediaProviderConfigs;
   if (mediaConfigs && typeof mediaConfigs === "object" && !Array.isArray(mediaConfigs)) {
     for (const id of Object.keys(mediaConfigs)) {
-      if (!["tfrouter", "toonflow"].includes(id.toLowerCase())) continue;
+      if (id.toLowerCase() !== "tfrouter") continue;
       Reflect.deleteProperty(mediaConfigs, id);
       changed = true;
     }

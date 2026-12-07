@@ -7,7 +7,8 @@ import { getAgentModelConfiguration } from "@/agent/runtime/model";
 import type { AgentAutomation, AgentAutomationCommand, AgentAutomationRun } from "@/agent/runtime/types";
 import conf from "@/utils/conf";
 import { isEnabled } from "@/utils/multiTenant/mode";
-import { resolveWorkspacePath } from "@/utils/workspace/files";
+import { localRoleContext } from "@/utils/localAuth/context";
+import { isWithin, resolveWorkspacePath } from "@/utils/workspace/files";
 
 type StoredTask = { directory: string; task: AgentAutomation; manual?: boolean };
 const storeSchema = z.array(z.strictObject({ directory: z.string().refine(isAbsolute), task: automationSchema, manual: z.boolean().optional() }));
@@ -167,7 +168,9 @@ function launch(record: StoredTask, now: number) {
     runs: [run, ...task.runs].slice(0, 30) } });
   retryAt.delete(task.id);
   const controller = new AbortController();
-  const finished = execute(record, run, controller).catch(error => console.error("保存自动化运行状态失败", error))
+  // 定时器可能由其他账号唤醒；按服务端已授权的持久工作区恢复执行范围。
+  const userWorkspace = isWithin(resolve(dirname(conf.path), "localUsers", "workspaces"), directory);
+  const finished = localRoleContext.run(userWorkspace ? "user" : "admin", () => execute(record, run, controller)).catch(error => console.error("保存自动化运行状态失败", error))
     .finally(() => { activeRuns.delete(task.id); armTimer(); });
   activeRuns.set(task.id, { controller, finished });
 }

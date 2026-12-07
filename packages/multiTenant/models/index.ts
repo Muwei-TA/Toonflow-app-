@@ -13,10 +13,11 @@ export type { ModelPriceUsage } from "./pricing";
 const configurationSchema = z.strictObject({ routes: modelRoutesSchema, cloudCipher: modelCipherSchema.optional(), providerCipher: modelCipherSchema.optional() });
 const storedSchema = z.object({ configuration: configurationSchema, revision: z.number().int().min(1).max(2147483647) });
 type Configuration = z.infer<typeof configurationSchema>;
-type State = { configuration: Configuration; revision: number };
+type RetiredRoute = Omit<ModelRoute, "target"> & { target: "toonflowCloud" };
+type State = { configuration: Configuration; revision: number; retiredRoutes: RetiredRoute[] };
 
 function fail(message: string, status: number): never { throw Object.assign(new Error(message), { status }); }
-function snapshot(state: State): ModelRoutingSnapshot {
+function snapshot(state: Pick<State, "configuration" | "revision">): ModelRoutingSnapshot {
   return { routes: state.configuration.routes, revision: state.revision };
 }
 
@@ -38,23 +39,23 @@ export function createModelRouting(dataDirectory: string) {
   }
   async function readState(db?: AdminDatabase): Promise<State> {
     const record = await db?.getModelRouting();
-    if (!record) return { configuration: { routes: [] }, revision: 0 };
-    // ACT: 兼容升级前数据库中的历史官方云模型路由，读取时过滤已移除的 toonflowCloud 条目，不主动删库。
-    const rawConfig = record.configuration && typeof record.configuration === "object"
-      ? record.configuration as Record<string, unknown>
-      : undefined;
-    const normalizedRecord = rawConfig && Array.isArray(rawConfig.routes)
-      ? {
-          ...record,
-          configuration: {
-            ...rawConfig,
-            routes: rawConfig.routes.filter(route => !(route && typeof route === "object" && (route as { target?: unknown }).target === "toonflowCloud")),
-          },
-        }
-      : record;
-    const parsed = storedSchema.safeParse(normalizedRecord);
+    if (!record) return { configuration: { routes: [] }, revision: 0, retiredRoutes: [] };
+    // 使用相同的字段与唯一性校验读取历史绑定，保留其原目标，单独投影可用路由。
+    const retiredIds = new Set<unknown>();
+    const raw = record.configuration;
+    const normalized = raw && typeof raw === "object" && "routes" in raw && Array.isArray(raw.routes)
+      ? { ...raw, routes: raw.routes.map(route => {
+        if (route?.target !== "toonflowCloud") return route;
+        retiredIds.add(route.id);
+        return { ...route, target: "backend" };
+      }) }
+      : raw;
+    const parsed = storedSchema.safeParse({ ...record, configuration: normalized });
     if (!parsed.success) fail("模型路由配置无效，请检查数据库记录", 503);
-    return parsed.data;
+    const { configuration, revision } = parsed.data;
+    const retiredRoutes = configuration.routes.filter(route => retiredIds.has(route.id))
+      .map(route => ({ ...route, target: "toonflowCloud" as const }));
+    return { configuration: { ...configuration, routes: configuration.routes.filter(route => !retiredIds.has(route.id)) }, revision, retiredRoutes };
   }
   async function editableState(expectedRevision: number) {
     const db = await getDatabase();
@@ -63,9 +64,12 @@ export function createModelRouting(dataDirectory: string) {
     if (state.revision !== expectedRevision) fail("模型路由已被更新，请重新加载后再保存", 409);
     return { db, state };
   }
-  async function write(db: AdminDatabase, configuration: Configuration, expectedRevision: number) {
+  async function write(db: AdminDatabase, configuration: Configuration, state: State) {
+    const { retiredRoutes, revision: expectedRevision } = state;
+    const routes = [...configuration.routes, ...retiredRoutes];
+    if (retiredRoutes.length) modelRoutesSchema.parse(routes.map(route => ({ ...route, target: "backend" })));
     await db.initializeModelRouting();
-    if (!await db.writeModelRouting(configuration, expectedRevision)) fail("模型路由已被更新，请重新加载后再保存", 409);
+    if (!await db.writeModelRouting({ ...configuration, routes }, expectedRevision)) fail("模型路由已被更新，请重新加载后再保存", 409);
     return snapshot({ configuration, revision: expectedRevision + 1 });
   }
   return {
@@ -78,7 +82,7 @@ export function createModelRouting(dataDirectory: string) {
       const { db, state } = await editableState(revision);
       const retained = new Set(values.map(route => route.id));
       if (state.configuration.routes.some(route => !retained.has(route.id))) fail("不能移除已有模型路由，请改为停用", 400);
-      return write(db, { ...state.configuration, routes: values }, revision);
+      return write(db, { ...state.configuration, routes: values }, state);
     },
     async readProviders(expectedRevision?: number): Promise<Record<string, unknown> | null> {
       const state = await readState(await getDatabase());
@@ -92,7 +96,7 @@ export function createModelRouting(dataDirectory: string) {
       const revision = modelRoutingRevisionSchema.parse(expectedRevision);
       const { db, state } = await editableState(revision);
       const providerCipher = await secret.seal(JSON.parse(JSON.stringify({ providers })), "providers");
-      return write(db, { ...state.configuration, providerCipher }, revision);
+      return write(db, { ...state.configuration, providerCipher }, state);
     },
     sealExecution(payload: Record<string, unknown>) { return secret.seal(payload, "execution"); },
     openExecution(value: string) { return secret.open(value, "execution"); },

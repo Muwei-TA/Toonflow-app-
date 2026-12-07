@@ -1,4 +1,6 @@
 import express from "express";
+import { createHash } from "node:crypto";
+import { localSessionCookie } from "./utils/localAuth/context";
 import { request as httpRequest } from "node:http";
 import type { IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
@@ -193,6 +195,9 @@ export async function createRemoteConnection(directory: string, options: {
 }
 
 function remoteProxy(connection: RemoteConnection): express.RequestHandler {
+  // 配对凭据或目标变化时使用独立的浏览器会话，不向远端转发本机身份。
+  const pairing = createHash("sha256").update(connection.url).update("\0").update(connection.deviceToken).digest("hex");
+  const remoteCookie = `toonflowPairedSession${pairing}`;
   return (request, response) => {
     const localOrigin = `http://${request.get("host")}`;
     const target = new URL(connection.url);
@@ -204,6 +209,9 @@ function remoteProxy(connection: RemoteConnection): express.RequestHandler {
     const hopHeaders = ["connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailer", "transfer-encoding", "upgrade"];
     for (const name of [...hopHeaders, ...(request.get("connection") ?? "").toLowerCase().split(/\s*,\s*/), "cookie", "host", "origin", "referer", "forwarded", "x-toonflow-desktop", "x-toonflow-local-client"]) delete headers[name];
     for (const name of Object.keys(headers)) if (name.startsWith("x-forwarded-")) delete headers[name];
+    const sessions = (request.get("cookie") ?? "").split(";").map(item => item.trim()).filter(item => item.startsWith(remoteCookie + "="));
+    const token = sessions.length === 1 ? sessions[0]!.slice(remoteCookie.length + 1) : "";
+    if (/^[a-f0-9]{64}$/.test(token)) headers.cookie = `${localSessionCookie}=${token}`;
     headers.origin = connection.url;
     headers.referer = `${connection.url}/`;
     headers["x-toonflow-device-token"] = connection.deviceToken;
@@ -225,6 +233,17 @@ function remoteProxy(connection: RemoteConnection): express.RequestHandler {
           return;
         }
         result.headers.location = `${localOrigin}${redirect.pathname}${redirect.search}${redirect.hash}`;
+      }
+      for (const cookie of result.headers["set-cookie"] ?? []) {
+        const value = cookie.split(";", 1)[0];
+        if (!value?.startsWith(localSessionCookie + "=")) continue;
+        const token = value.slice(localSessionCookie.length + 1);
+        const options = { httpOnly: true, sameSite: "strict" as const, secure: request.secure, path: "/" };
+        if (!token) response.clearCookie(remoteCookie, options);
+        else if (/^[a-f0-9]{64}$/.test(token)) {
+          const seconds = /;\s*Max-Age=(\d+)/i.exec(cookie)?.[1];
+          response.cookie(remoteCookie, token, { ...options, ...(seconds ? { maxAge: Number(seconds) * 1000 } : {}) });
+        }
       }
       response.status(result.statusCode ?? 502);
       const skip = [...hopHeaders, ...(result.headers.connection ?? "").toLowerCase().split(/\s*,\s*/), "set-cookie", "content-security-policy", "cache-control", "strict-transport-security", "referrer-policy"];

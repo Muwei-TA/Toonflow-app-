@@ -7,9 +7,9 @@ import { lstat, mkdir, open } from "@toonflow/file";
 import conf from "@/utils/conf";
 import { assertAppRequest } from "@/utils/mcp/control";
 import { isEnabled as isMultiTenantEnabled } from "@/utils/multiTenant/mode";
-import { authenticateHost } from "@/utils/multiTenant";
+import { localRoleContext, localSessionCookie } from "./context";
+import { authenticateHost, canSetup } from "@/utils/multiTenant";
 
-export const localSessionCookie = "toonflowLocalSession";
 const internalAuthHeader = "x-toonflow-internal-auth";
 const internalSecret = randomBytes(32).toString("hex");
 const internalSecretDigest = createHash("sha256").update(internalSecret).digest();
@@ -75,9 +75,11 @@ const publicApiRoutes = new Set([
   "POST:/api/connection/disconnect",
   "POST:/api/desktop/ready",
   "POST:/api/mobilelink/pair",
+  "GET:/api/mobilelink/heartbeat",
 ]);
 
 const adminOnlyPrefixes = [
+  "/api/assets/",
   "/api/channel/",
   "/api/providers/",
   "/api/plugins/",
@@ -295,7 +297,6 @@ function getRegistrationEnabled(db: Database) {
 
 function createSessionRecord(db: Database, userId: string, authVersion: number) {
   const now = Date.now();
-  db.query(`DELETE FROM "localAuthSessions" WHERE "expiresAt" <= ?`).run(now);
   const token = randomBytes(32).toString("hex");
   db.query(`INSERT INTO "localAuthSessions" ("tokenHash", "userId", "authVersion", "expiresAt", "createdAt") VALUES (?, ?, ?, ?, ?)`)
     .run(digest(token), userId, authVersion, now + sessionTtlMs, now);
@@ -372,6 +373,7 @@ export async function getSession(req: Request) {
   const user = initialized ? await authenticateLocalRequest(req) : null;
   return {
     initialized,
+    canSetup: !initialized && canSetup(req),
     authenticated: !!user,
     registrationEnabled,
     user,
@@ -381,6 +383,7 @@ export async function getSession(req: Request) {
 export function setupAdmin(req: Request, res: Response, userName: string, password: string) {
   assertAppRequest(req);
   assertLocalAuthMode();
+  if (!canSetup(req)) fail("请在服务主机上创建首个本地管理员账号", 403);
   const account = localAccountSchema.parse(userName);
   localPasswordSchema.parse(password);
   return serial(async () => {
@@ -668,5 +671,5 @@ export async function localAuthAccess(req: Request, res: Response, next: NextFun
   if (user.role !== "admin" && isAdminOnlyRoute(method, path)) {
     fail("仅本地管理员可执行此操作", 403);
   }
-  return next();
+  return localRoleContext.run(user.role, next);
 }

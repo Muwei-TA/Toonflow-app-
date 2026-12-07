@@ -65,8 +65,8 @@ import { ElMessage, ElMessageBox, type ScrollbarInstance } from "element-plus";
 import { IconHome, IconFolder } from "@tabler/icons-vue";
 import logoUrl from "@toonflow/assets/logo.svg";
 import { useWorkspaceStore, type Project } from "@/stores/workspace";
-import { currentUser, publicWeb } from "@/stores/multiTenant";
-import { localUser } from "@/stores/localAuth";
+import { publicWeb } from "@/stores/multiTenant";
+import { canAccessAssets, localUser } from "@/stores/localAuth";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 import { waitForControlValue } from "@/lib/mcpControl";
 import settings from "@/components/settings/index.vue";
@@ -98,7 +98,6 @@ const creating = ref(false);
 const opening = ref(false);
 const relocationPicker = ref<InstanceType<typeof workspacePicker>>();
 const workspaceStore = useWorkspaceStore();
-const canAccessAssets = computed(() => publicWeb.value ? currentUser.value?.role !== "user" : localUser.value?.role !== "user");
 const canAccessPluginMarket = computed(() => !publicWeb.value && localUser.value?.role !== "user");
 
 onUnmounted(() => {

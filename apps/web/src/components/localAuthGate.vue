@@ -17,7 +17,7 @@
           :disabled="submitting"
           ariaLabel="登录或注册" />
 
-        <el-form ref="formRef" class="authForm" :model="form" labelPosition="top" :disabled="submitting" @submit.prevent="submit">
+        <el-form v-if="localAuthInitialized || localSetupAllowed" ref="formRef" class="authForm" :model="form" labelPosition="top" :disabled="submitting" @submit.prevent="submit">
           <el-form-item label="账号名称" required>
             <el-input
               v-model="form.userName"
@@ -76,6 +76,7 @@ import {
   loadLocalSession,
   localAuthInitialized,
   localRegistrationEnabled,
+  localSetupAllowed,
   loginLocal,
   registerLocal,
   setupLocalAdmin,
@@ -102,6 +103,7 @@ const pageTitle = computed(() => {
   return mode.value === "register" ? translate("注册本地账号") : translate("本地登录");
 });
 const pageDescription = computed(() => {
+  if (!localAuthInitialized.value && !localSetupAllowed.value) return translate("请在服务主机上创建首个本地管理员账号");
   if (!localAuthInitialized.value) return translate("首次使用请创建本地管理员账号。所有账号、会话与配置数据仅保存在本机。");
   return mode.value === "register"
     ? translate("创建本地账号后即可直接登录并开始使用。")

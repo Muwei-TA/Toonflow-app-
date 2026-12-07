@@ -24,6 +24,7 @@ import { createAssetContext } from "@/agent/assets";
 import { readDocument } from "@/utils/documents";
 import { createMcpAgentTools } from "@/utils/mcp/servers";
 import { createPluginMarketTools } from "./pluginMarket";
+import { localRoleContext } from "@/utils/localAuth/context";
 import { currentIdentity } from "@/utils/multiTenant/context";
 import { modelGateway, requireDirectModelAccess } from "@/utils/multiTenant/gateway";
 import * as mediaTasks from "@/utils/media/tasks";
@@ -171,7 +172,7 @@ export function createAgentToolContext(cwd: string, config: Record<string, unkno
 }
 
 export async function createAgentTools(cwd: string, canvas?: CanvasContext, question?: QuestionContext, includeMcp = true): Promise<ToolDefinition[]> {
-  const tools = currentIdentity()?.role === "user" ? [] : createPluginMarketTools(question);
+  const tools = currentIdentity()?.role === "user" || localRoleContext.getStore() === "user" ? [] : createPluginMarketTools(question);
   // 记录工具来源：重名时报出两个插件，例如旧版 word3dMap 节点与内置白模预演都提供 kilnPrepare。
   const names = new Map(tools.map(tool => [tool.name, "Toonflow"]));
   const context = createAgentToolContext(cwd, {}, canvas, question);

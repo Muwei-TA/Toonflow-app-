@@ -72,7 +72,7 @@
         @create="createEmptyNode" />
       <canvasViewportHint v-if="active && !settingsVisible && project?.directory && canvasReady" :key="canvasId" />
       <canvasMenu ref="canvasMenuRef" v-model:canvasId="canvasId" :directory="project?.directory" :initialCanvasId="initialCanvasId" :activateCanvas="activateCanvas" :flushSave="flushCanvases ?? flushCanvasSave" :getSnapshot="mediaResults.getSnapshot">
-        <assetLibrary v-if="currentUser?.role !== 'user'" ref="assetLibraryRef" v-model="assetsVisible" :directory="project?.directory" />
+        <assetLibrary v-if="canAccessAssets" ref="assetLibraryRef" v-model="assetsVisible" :directory="project?.directory" />
       </canvasMenu>
       <canvasControls
         v-if="canvasId"
@@ -95,7 +95,7 @@
         :disabled="!active || settingsVisible || !project?.directory || !canvasReady"
         :pasteNode="pasteClipboardNode"
         :uploadFiles="canvasId && project?.directory ? selectFiles : undefined"
-        :saveSelection="currentUser?.role === 'user' ? undefined : saveSelectionToAssets"
+        :saveSelection="!canAccessAssets ? undefined : saveSelectionToAssets"
         :canUndo="canUndo"
         :canRedo="canRedo"
         :selectionBusy="selectionToolbarRef?.busy"
@@ -114,7 +114,7 @@
         @deleteSelection="deleteSelectedNodes" />
       <nodeSearch ref="nodeSearchRef" :disabled="!active || settingsVisible || !canvasId || !project?.directory" />
     </vue-flow>
-    <el-dialog v-if="currentUser?.role !== 'user'" :modelValue="!!(assetSelection || assetPick)" class="referenceAssetDialog" title="全局素材库" width="min(1200px, 88vw)" alignCenter appendToBody destroyOnClose @update:modelValue="finishAssetSelection(); finishAssetPick()">
+    <el-dialog v-if="canAccessAssets" :modelValue="!!(assetSelection || assetPick)" class="referenceAssetDialog" title="全局素材库" width="min(1200px, 88vw)" alignCenter appendToBody destroyOnClose @update:modelValue="finishAssetSelection(); finishAssetPick()">
       <assetLibrary :modelValue="!!(assetSelection || assetPick)" expanded :canSelect="canSelectAsset" :selecting="assetSelecting"
         :accept="assetPick?.accept" :selectionOrder="selectionOrder" @select="selectAsset" />
       <template v-if="assetPick?.multiple" #footer>
@@ -198,7 +198,7 @@ import { useNodeEvent } from "@toonflow/nodes-scaffold/nodeEvent";
 import type { NodeDocumentContext, NodeDocumentState } from "@toonflow/nodes-scaffold/nodeDocument";
 import { useNodeToolsContext } from "@toonflow/nodes-scaffold/nodeTools";
 import { useWorkspaceStore } from "@/stores/workspace";
-import { currentUser } from "@/stores/multiTenant";
+import { canAccessAssets } from "@/stores/localAuth";
 import { generalSettings, settingsStorage } from "@/stores/settings";
 import { getShortcutBindings, shortcutLabel, shortcutMatches, shortcutPressed } from "@/lib/canvasShortcuts";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
@@ -317,7 +317,7 @@ provide("insertCanvasAsset", async (path: string) => {
   const context = { directory, availableNodes: availableNodes.value, signal: canvasController.signal, flow };
   await canvasHistory.batch(() => importCanvasSource(path, [], position, context));
 });
-provide("saveNodeToAssets", currentUser.value?.role === "user" ? undefined : (label: string, outputs: { label: string; output: NodeOutput }[]) => assetLibraryRef.value?.openSave([{ label, outputs }]));
+provide("saveNodeToAssets", !canAccessAssets.value ? undefined : (label: string, outputs: { label: string; output: NodeOutput }[]) => assetLibraryRef.value?.openSave([{ label, outputs }]));
 function saveSelectionToAssets(selection: GraphNode[]) {
   const nodes = getSelectionTree(selection, flow.getNodes.value).flatMap(node => {
     const outputs = getAssetOutputs(node.data ?? {});
@@ -336,7 +336,7 @@ provide("selectNodeAsset", (targetId: string, targetHandleId: string) => {
   finishAssetPick();
   const target = findNode(targetId);
   const directory = project.value?.directory;
-  if (currentUser.value?.role === "user" || !target || !directory || !props.active || !canvasId.value) return Promise.resolve(undefined);
+  if (!canAccessAssets.value || !target || !directory || !props.active || !canvasId.value) return Promise.resolve(undefined);
   return new Promise<AssetReference | undefined>(resolve => {
     const controller = new AbortController();
     const signal = AbortSignal.any([controller.signal, canvasController.signal, workspaceController.signal]);
@@ -366,7 +366,7 @@ const pickedEntries = shallowRef<PickedEntry[]>([]);
 const selectionOrder = computed(() => assetPick.value?.multiple ? new Map(pickedEntries.value.map((entry, index) => [entry.path, index + 1])) : undefined);
 const pickNodeAssets: PickNodeAssets = (targetId, accept, multiple = false, callerSignal) => {
   const target = findNode(targetId);
-  if (!target || currentUser.value?.role === "user" || !props.active || !canvasId.value || callerSignal?.aborted) return Promise.resolve([]);
+  if (!target || !canAccessAssets.value || !props.active || !canvasId.value || callerSignal?.aborted) return Promise.resolve([]);
   finishAssetSelection();
   finishAssetPick();
   return new Promise<File[]>(resolve => {
@@ -381,8 +381,8 @@ const pickNodeAssets: PickNodeAssets = (targetId, accept, multiple = false, call
     }, { once: true });
   });
 };
-provide("pickNodeAssets", currentUser.value?.role === "user" ? undefined : pickNodeAssets);
-provide("pickNodeAsset", currentUser.value?.role === "user" ? undefined : async (id: string, kind: "image" | "video" | "audio") => (await pickNodeAssets(id, `${kind}/*`))[0]);
+provide("pickNodeAssets", !canAccessAssets.value ? undefined : pickNodeAssets);
+provide("pickNodeAsset", !canAccessAssets.value ? undefined : async (id: string, kind: "image" | "video" | "audio") => (await pickNodeAssets(id, `${kind}/*`))[0]);
 function finishAssetPick(files: File[] = []) {
   const pick = assetPick.value;
   assetPick.value = undefined;
@@ -391,7 +391,7 @@ function finishAssetPick(files: File[] = []) {
   pick?.controller.abort();
   pick?.resolve(files);
 }
-watch(() => assetPick.value && (!props.active || props.settingsVisible || currentUser.value?.role === "user" || findNode(assetPick.value.target.id) !== assetPick.value.target), invalid => {
+watch(() => assetPick.value && (!props.active || props.settingsVisible || !canAccessAssets.value || findNode(assetPick.value.target.id) !== assetPick.value.target), invalid => {
   if (invalid) finishAssetPick();
 });
 onScopeDispose(() => finishAssetPick());

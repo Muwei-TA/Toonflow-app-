@@ -5,7 +5,7 @@ import { settings } from "@/stores/settings";
 import { actualPlatform } from "@/lib/platform";
 
 export const desktopAutoUpdate = computed(() => settings.value.desktopAutoUpdate !== false);
-export const desktopUpdateCustomUrl = computed(() => typeof settings.value.desktopUpdateCustomUrl === "string" ? settings.value.desktopUpdateCustomUrl.trim() : "");
+export const desktopUpdateCustomUrl = computed(() => settings.value.desktopUpdateSource === "custom" && typeof settings.value.desktopUpdateCustomUrl === "string" ? settings.value.desktopUpdateCustomUrl.trim() : "");
 export const desktopUpdateSource = computed(() => "custom" as const);
 export const desktopUpdateKey = computed(() => `custom:${desktopUpdateCustomUrl.value}`);
 export const desktopUpdateSnapshot = shallowRef<updateSnapshot | null>(null);

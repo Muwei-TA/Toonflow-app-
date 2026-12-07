@@ -1,8 +1,8 @@
 import axios from "axios";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { locale } from "@toonflow/i18n/vue";
 import http from "@/lib/http";
-import { publicWeb } from "@/stores/multiTenant";
+import { currentUser, publicWeb } from "@/stores/multiTenant";
 
 export type LocalAuthRole = "admin" | "user";
 
@@ -20,6 +20,7 @@ export type LocalManagedUser = LocalAuthUser & {
 
 export type LocalAuthSession = {
   initialized: boolean;
+  canSetup?: boolean;
   authenticated: boolean;
   registrationEnabled: boolean;
   user: LocalAuthUser | null;
@@ -27,13 +28,17 @@ export type LocalAuthSession = {
 
 export const localAuthLoaded = ref(false);
 export const localAuthInitialized = ref(false);
+export const localSetupAllowed = ref(false);
 export const localAuthAuthenticated = ref(false);
 export const localRegistrationEnabled = ref(false);
 export const localUser = ref<LocalAuthUser | null>(null);
 
+export const canAccessAssets = computed(() => (publicWeb.value ? currentUser.value : localUser.value)?.role === "admin");
+
 function applyLocalSession(session: LocalAuthSession) {
   localAuthLoaded.value = true;
   localAuthInitialized.value = session.initialized;
+  localSetupAllowed.value = session.canSetup === true;
   localAuthAuthenticated.value = session.authenticated;
   localRegistrationEnabled.value = session.registrationEnabled;
   localUser.value = session.user;
