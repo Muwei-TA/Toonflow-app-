@@ -14,7 +14,7 @@
 - [后台配置如何生效](#后台配置如何生效)
 - [数据最终存在哪里](#数据最终存在哪里)
 - [开启后的访问矩阵](#开启后的访问矩阵)
-- [完整 HTTP 接口清单](apiRouterRoutes.md)：214 个自动注册 API，以及自动路由之外的协议／宿主入口。
+- [完整 HTTP 接口清单](apiRouterRoutes.md)：215 个自动注册 API，以及自动路由之外的协议／宿主入口。
 
 当前发布设置页的“多租户能力”仍加载 `developmentNotice.vue`，显示“正在开发”。下面的“开启后”描述仓库中已经保留的 enabled 分支，不代表本次重新开放了启用入口。
 
@@ -103,7 +103,7 @@ flowchart TB
   access --> localAuth["localAuthAccess：独立模式账号与权限"]
   localAuth --> parser["A2A JSON → 指定上传 raw<br/>→ 通用 JSON / urlencoded"]
   parser --> native["/api/desktop 原生请求校验"]
-  native --> auto["router.ts：214 个自动注册 API"]
+  native --> auto["router.ts：215 个自动注册 API"]
   auto --> mcp["手工挂载 /mcp"]
   mcp --> a2a["手工挂载 /a2a"]
   a2a --> staticWeb["Web 静态文件"]
@@ -129,7 +129,7 @@ flowchart TB
 
 ## 全部业务路由分组
 
-以下 24 个家族合计 **214 个自动注册接口**。表中的家族名称都是 `/api/` 后的第一段；逐条方法、完整路径和源码见[完整清单](apiRouterRoutes.md)。这些是功能归属，不代表多租户所有角色都可访问。
+以下 24 个家族合计 **215 个自动注册接口**。表中的家族名称都是 `/api/` 后的第一段；逐条方法、完整路径和源码见[完整清单](apiRouterRoutes.md)。这些是功能归属，不代表多租户所有角色都可访问。
 
 | 家族 | 数量 | 业务走向 |
 | --- | ---: | --- |
@@ -151,14 +151,14 @@ flowchart TB
 | `nodes` | 6 | 节点插件列表、文件、安装与控制 → 节点目录与插件工具 |
 | `plugins` | 2 | 插件开发、构建／安装预览与导出 → 插件工具及本机权限校验 |
 | `pluginServer` | 3 | 插件服务连接和消息转发 |
-| `providers` | 10 | 独立模式供应商配置与调试 |
+| `providers` | 11 | 独立模式供应商配置与调试 |
 | `settings` | 5 | 设置、个性化及系统提示词 → settings；普通账号仅 get/save 放行 |
 | `singleAgent` | 5 | 单 Agent 会话与流 → 同一 Agent runtime／模型执行能力 |
 | `skills` | 10 | 技能内容、安装与控制 → 技能目录与工具 |
 | `tools` | 7 | 工具插件与执行 → 工具运行时；模型工具继续进入统一模型／媒体链 |
 | `workspaces` | 16 | 项目目录、文件、预览等 → resolveWorkspace → 文件边界 → @toonflow/file |
 
-另外有手工协议 `/mcp`、`/a2a/:name`，桌面／移动端壳层 `/api/connection/*`，移动端本地能力与独立 updateServer；它们不计入上述 214 个，详见清单附录。当前移动壳未调用 `startMultiTenantRuntime`，不能将它画成已支持晋升多租户主机。
+另外有手工协议 `/mcp`、`/a2a/:name`，桌面／移动端壳层 `/api/connection/*`，移动端本地能力与独立 updateServer；它们不计入上述 215 个，详见清单附录。当前移动壳未调用 `startMultiTenantRuntime`，不能将它画成已支持晋升多租户主机。
 
 ## 模型目录路由报价与扣费
 

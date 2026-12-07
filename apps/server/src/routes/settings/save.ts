@@ -18,6 +18,7 @@ export default router.put("/", validateFields({ expectedRevision: z.number().int
     id: z.string().min(1), label: z.string(),
   })).optional(),
   multiTenantEnabled: z.boolean().optional(),
+  comfyUi: u.comfyUi.connectionSchema.nullable().optional(),
   desktopAutoUpdate: z.boolean().optional(),
   desktopUpdateSource: z.enum(["custom"]).nullable().optional(),
   desktopUpdateCustomUrl: z.string().max(2048).refine(value => !value || u.desktop.isValidUpdateUrl(value),

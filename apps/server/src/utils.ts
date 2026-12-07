@@ -8,6 +8,7 @@ import * as mediaSchemas from "@/utils/media/schemas";
 import * as mediaTasks from "@/utils/media/tasks";
 import * as mediaProvider from "@/utils/media/provider";
 import * as mediaBilling from "@/utils/media/billing";
+import * as comfyUi from "@/utils/media/comfyUi";
 import * as mediaPreview from "@/utils/media/preview";
 import * as ffmpeg from "@/utils/ffmpeg";
 import * as localModels from "@/utils/localModel";
@@ -51,6 +52,7 @@ export default {
   desktop,
   providerDebug,
   mediaGeneration,
+  comfyUi,
   mediaSchemas,
   mediaTasks,
   mediaProvider,

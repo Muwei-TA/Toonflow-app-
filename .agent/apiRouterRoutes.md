@@ -4,7 +4,7 @@
 
 ## 清单口径
 
-- [router.ts](../apps/server/src/router.ts) 当前注册 **214 个接口，24 个业务家族**，与 `apps/server/src/routes` 下 214 个 TypeScript 路由文件一一对应。
+- [router.ts](../apps/server/src/router.ts) 当前注册 **215 个接口，24 个业务家族**，与 `apps/server/src/routes` 下 215 个 TypeScript 路由文件一一对应。
 - 下表记录源码显式声明的 HTTP 方法与完整路径；不重复统计 Express 的隐式 HEAD、CORS 预检、尾斜线及大小写兼容。
 - **接口已注册不代表多租户下获准访问。** 入口标记、登录身份、外层权限和接口内校验共同决定结果；不能把本表当作租户权限表。
 - 这是源码静态清单，没有启动服务、调用模型或变更配置。未列上游供应商内部 HTTP 地址、第三方协议的每个 JSON-RPC 方法及运行时插件自定义网络请求。
@@ -31,7 +31,7 @@
 | `/api/nodes` | 6 | 节点插件 |
 | `/api/plugins` | 2 | 插件开发与导出 |
 | `/api/pluginServer` | 3 | 插件服务连接与消息 |
-| `/api/providers` | 10 | 独立模式供应商 |
+| `/api/providers` | 11 | 独立模式供应商 |
 | `/api/settings` | 5 | 设置 |
 | `/api/singleAgent` | 5 | 单 Agent |
 | `/api/skills` | 10 | 技能 |
@@ -296,6 +296,7 @@
 | POST | `/api/providers/debug/inspect` | [providers/debug/inspect.ts](../apps/server/src/routes/providers/debug/inspect.ts) |
 | POST | `/api/providers/debug/run` | [providers/debug/run.ts](../apps/server/src/routes/providers/debug/run.ts) |
 | POST | `/api/providers/media/add` | [providers/media/add.ts](../apps/server/src/routes/providers/media/add.ts) |
+| POST | `/api/providers/media/comfyWorkflows` | [providers/media/comfyWorkflows.ts](../apps/server/src/routes/providers/media/comfyWorkflows.ts) |
 | DELETE | `/api/providers/media/delete` | [providers/media/delete.ts](../apps/server/src/routes/providers/media/delete.ts) |
 | GET | `/api/providers/media/list` | [providers/media/list.ts](../apps/server/src/routes/providers/media/list.ts) |
 | POST | `/api/providers/media/models` | [providers/media/models.ts](../apps/server/src/routes/providers/media/models.ts) |
@@ -374,7 +375,7 @@
 
 ## 自动 router 之外的挂载
 
-以下不包含在上面的 214 个接口中。它们分属业务 app、设备壳层或独立更新服务，不能合并计算为同一份公开 API。
+以下不包含在上面的 215 个接口中。它们分属业务 app、设备壳层或独立更新服务，不能合并计算为同一份公开 API。
 
 ### 同一 Bun 业务 app 的协议与静态资源
 

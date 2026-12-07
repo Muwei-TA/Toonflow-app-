@@ -1,5 +1,6 @@
 <template>
   <div class="providerList">
+    <comfyConnection />
     <div class="itemList">
       <el-card v-for="item in visibleProviders" :key="item.fileName" class="providerItem" shadow="never">
         <div class="providerHeader">
@@ -48,6 +49,7 @@ import { IconPlus, IconEdit, IconTrash, IconDownload, IconCode } from "@tabler/i
 import type { MediaProvider } from "@toonflow/provider-web/types";
 import { saveSettings } from "@/stores/settings";
 import { invalidateNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
+import comfyConnection from "./comfyConnection.vue";
 import providerCostSettings from "./providerCostSettings.vue";
 
 defineProps<{ visible?: boolean }>();

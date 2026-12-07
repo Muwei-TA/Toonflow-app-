@@ -45,6 +45,7 @@ description: 通过 Toonflow MCP 操作工作区、实时画布、节点、文�
 
 ## 生成媒体
 
+- 用户指定自建 ComfyUI 工作流时，从对应媒体节点的 `node:getConfig` 返回值按工作流路径选择模型。目录中缺失时，请管理员在「设置 → 媒体模型 → ComfyUI」查看连接和逐文件识别结果。
 - 用节点工具 schema 核对参数名，用 `node:getConfig` 读取可用模型与规格。视频节点返回的 `ratios` 只适用于当前模型、时长和分辨率。更换组合时，查看目标模型的 `durationResolutionMap`，或设置时长和分辨率后重新读取 `ratios`，再用 `node:setConfig` 传入单个 `ratio`。
 - 按用户请求配置提示词和引用，再触发生成。返回“已开始”只代表任务已启动，不能宣布图片或视频已生成。
 - 使用节点提供的 `node:getGenerationStatus` 确认完成、输出路径或错误；需要停止时调用 `node:cancelGeneration`，参数以节点返回的 schema 为准。其他节点未暴露这些能力时，如实报告已开始和当前可见结果，不反复触发生成充当查询。

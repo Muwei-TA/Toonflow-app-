@@ -3335,7 +3335,8 @@
     "apps/web/src/components/settings/panels/deviceLink/index.vue"
   ],
   "连接设置": [
-    "apps/web/src/components/settings/panels/deviceLink/index.vue"
+    "apps/web/src/components/settings/panels/deviceLink/index.vue",
+    "apps/web/src/components/settings/panels/mediaModel/comfyConnection.vue"
   ],
   "同一 Wi-Fi": [
     "apps/web/src/components/settings/panels/deviceLink/index.vue"
@@ -5675,6 +5676,7 @@
     "packages/mcp/src/client.ts"
   ],
   "请输入有效的 HTTP 或 HTTPS 服务地址": [
+    "apps/server/src/utils/media/comfyUi.ts",
     "apps/web/src/components/settings/panels/pluginMarket/mcpServers.vue"
   ],
   "保存 MCP 服务失败": [
@@ -8555,6 +8557,7 @@
     "apps/web/src/pages/workspace/panels/canvas/index.vue"
   ],
   "断开连接": [
+    "apps/web/src/components/settings/panels/mediaModel/comfyConnection.vue",
     "apps/web/src/pages/workspace/panels/canvas/index.vue"
   ],
   "素材节点已移除，请重新选择": [
@@ -15099,5 +15102,11 @@
   ],
   "扩展数据源与自定义内容。": [
     "packages/multiTenant/adminWeb/pages/sourceMapping.vue"
+  ],
+  "连接并发现工作流": [
+    "apps/web/src/components/settings/panels/mediaModel/comfyConnection.vue"
+  ],
+  "此后端尚未保存工作流": [
+    "apps/web/src/components/settings/panels/mediaModel/comfyConnection.vue"
   ]
 }
