@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { calculateModelPrice, createModelRouting } from "@toonflow/multi-tenant-models";
-import { getPublicModelId, modelRouteSchema, modelRoutesSchema, modelRoutingRevisionSchema, publicModelIdSchema, modelProviderSchema, modelProvidersSchema } from "@toonflow/multi-tenant-models/config";
+import { getPublicModelId, storedModelRouteSchema, modelRoutesSchema, modelRoutingRevisionSchema, publicModelIdSchema, modelProviderSchema, modelProvidersSchema } from "@toonflow/multi-tenant-models/config";
 import type { ManagedModelProvider, ModelProvider, ModelRoute, ProviderConfigurationSnapshot } from "@toonflow/multi-tenant-models/config";
 import { createBilling } from "@toonflow/multi-tenant-billing";
 import { billingUsageSchema } from "@toonflow/multi-tenant-billing/config";
@@ -20,7 +20,7 @@ const managedProviderSchema = modelProviderSchema.extend({
   version: z.string().optional(), icon: z.string().optional(), readme: z.string().optional(),
 });
 const executionSchema = z.strictObject({
-  kind: z.literal("multiTenantModelExecution"), route: modelRouteSchema, revision: revisionSchema, upstream: z.unknown(),
+  kind: z.literal("multiTenantModelExecution"), route: storedModelRouteSchema, revision: revisionSchema, upstream: z.unknown(),
 });
 const contextSchema = z.strictObject({
   actor: z.object({ id: z.string().min(1).max(64), role: z.enum(["user", "admin"]) }).nullable(),
@@ -35,7 +35,7 @@ const outcomeSchema = z.discriminatedUnion("kind", [
 
 function fail(message: string, status = 400): never { throw Object.assign(new Error(message), { status }); }
 
-function matchesPublicModel(route: ModelRoute, modelId: string) {
+function matchesPublicModel(route: Pick<ModelRoute, "id" | "publicId">, modelId: string) {
   return getPublicModelId(route) === modelId || route.id === modelId;
 }
 
@@ -138,7 +138,7 @@ export function createModelGateway<Upstreams extends ModelMap, Catalogs extends 
     return routeAccess(() => source.resolve(route, resources));
   }
 
-  async function resolve<K extends ModelType>(type: K, providerId: string, modelId: string, snapshot?: string, request?: unknown): Promise<ModelExecution<Upstreams[K]>> {
+  async function resolve<K extends ModelType>(type: K, providerId: string, modelId: string, snapshot?: string, request?: unknown, recovering = false): Promise<ModelExecution<Upstreams[K]>> {
     const publicModelId = requirePublicModel(type, providerId, modelId);
     const adapter = options.adapters[type];
     let execution: ModelExecution<Upstreams[K]>;
@@ -161,6 +161,7 @@ export function createModelGateway<Upstreams extends ModelMap, Catalogs extends 
       if (!route) fail("平台模型不存在或已停用", 404);
       execution = { route, revision: current.revision, upstream: await readUpstream(type, route, current.revision) };
     }
+    if (execution.route.target === "toonflowCloud" && (!recovering || type === "text")) fail("模型路由已停用", 409);
     if (request !== undefined) await routeAccess(() => adapter.validate(execution, request));
     return execution;
   }
@@ -174,7 +175,7 @@ export function createModelGateway<Upstreams extends ModelMap, Catalogs extends 
     if (!options.enabled()) fail("多租户模型路由尚未开启", 403);
     const input = contextSchema.parse(context);
     if (!input.actor) fail("请先登录 Toonflow", 401);
-    const route = modelRouteSchema.parse(execution.route);
+    const route = storedModelRouteSchema.parse(execution.route);
     const revision = revisionSchema.parse(execution.revision);
     const adapter = options.adapters[route.type];
     const checked = { route, revision, upstream: await routeAccess(() => adapter.restore(execution.upstream, route)) };
@@ -312,7 +313,7 @@ export function createModelGateway<Upstreams extends ModelMap, Catalogs extends 
     },
     reserve,
     async reserveSnapshot<K extends ModelType>(type: K, providerId: string, modelId: string, snapshot: string, request: unknown, context: ModelRequestContext) {
-      return reserve(await resolve(type, providerId, modelId, snapshot, request), context);
+      return reserve(await resolve(type, providerId, modelId, snapshot, request, context.recoverExisting === true), context);
     },
     finalize,
     getCharge(chargeId: string, userId: string) { return billingAccess(() => billing.getCharge(chargeId, userId)); },

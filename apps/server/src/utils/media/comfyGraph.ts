@@ -66,7 +66,7 @@ function widgetInputs(node: EditorNode, catalog: NodeCatalog) {
   return inputs;
 }
 
-function editorPrompt(raw: unknown, catalog: NodeCatalog): Prompt {
+function editorPrompt(raw: unknown, catalog: NodeCatalog, issues: Map<string, string>): Prompt {
   const root = editor.parse(raw);
   const definitions = new Map(root.definitions?.subgraphs.map(def => [def.id, def]));
   const prompt: Prompt = Object.create(null);
@@ -119,13 +119,18 @@ function editorPrompt(raw: unknown, catalog: NodeCatalog): Prompt {
       outputs.set(node.id, slot => [key, slot]);
       pending.push(() => {
         if (!Object.hasOwn(catalog, node.type)) return;
-        const inputs = widgetInputs(node, catalog);
-        for (const [i, item] of node.inputs.entries()) {
-          if (item.link == null) continue;
-          const value = getInput(i);
-          if (value !== undefined) inputs[item.name] = value;
+        try {
+          const inputs = widgetInputs(node, catalog);
+          for (const [i, item] of node.inputs.entries()) {
+            if (item.link == null) continue;
+            const value = getInput(i);
+            if (value !== undefined) inputs[item.name] = value;
+          }
+          prompt[key] = { class_type: node.type, inputs, _meta: { title: node.title } };
+        } catch (cause) {
+          issues.set(key, cause instanceof Error ? cause.message : "Invalid ComfyUI node");
+          prompt[key] = { class_type: node.type, inputs: {} };
         }
-        prompt[key] = { class_type: node.type, inputs, _meta: { title: node.title } };
       });
     }
     function resolveLink(linkId: string): unknown {
@@ -147,7 +152,8 @@ function editorPrompt(raw: unknown, catalog: NodeCatalog): Prompt {
 export function compileWorkflow(raw: unknown, catalog: NodeCatalog) {
   const isEditor = raw && typeof raw === "object" && "nodes" in raw && Array.isArray(raw.nodes);
   const data = raw && typeof raw === "object" && "prompt" in raw ? raw.prompt : raw;
-  const prompt = isEditor ? editorPrompt(raw, catalog) : z.record(z.string(), apiNode).parse(data);
+  const issues = new Map<string, string>();
+  const prompt = isEditor ? editorPrompt(raw, catalog, issues) : z.record(z.string(), apiNode).parse(data);
   const outputs = new Map<MediaKind, string[]>();
   for (const [id, node] of Object.entries(prompt)) {
     const type = outputType(node.class_type);
@@ -156,20 +162,16 @@ export function compileWorkflow(raw: unknown, catalog: NodeCatalog) {
     ids.push(id);
     outputs.set(type, ids);
   }
-  const hasSavedOutput = [...outputs.values()].flat().some(id => !prompt[id]!.class_type.startsWith("Preview"));
-  for (const [kind, ids] of outputs) {
-    const saved = ids.filter(id => !prompt[id]!.class_type.startsWith("Preview"));
-    if (saved.length) outputs.set(kind, saved);
-    else if (hasSavedOutput) outputs.delete(kind);
-  }
   if (!outputs.size) throw new Error("ComfyUI: no supported image, video or audio output");
-  return { prompt, outputs };
+  return { prompt, outputs, issues };
 }
 
-export function workflowBranch(prompt: Prompt, outputs: string[]) {
+export function workflowBranch(prompt: Prompt, outputs: string[], issues: Map<string, string>) {
   const result: Prompt = Object.create(null);
   function visit(id: string) {
     if (Object.hasOwn(result, id)) return;
+    const issue = issues.get(id);
+    if (issue) throw new Error(issue);
     if (!Object.hasOwn(prompt, id)) throw new Error(`ComfyUI: linked node ${id} unavailable`);
     const node = prompt[id]!;
     result[id] = structuredClone(node);

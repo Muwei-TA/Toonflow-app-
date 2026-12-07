@@ -89,16 +89,37 @@ async function discover(connection: Connection, key: string, fresh: boolean) {
       if (file.path.split("/").some(segment => !segment || segment === "." || segment === ".." || /[\\\x00-\x1f]/.test(segment))) throw new Error("Invalid ComfyUI workflow path");
       const response = await request(connection, "userdata/" + encodeURIComponent("workflows/" + file.path), { signal });
       const workflow = compileWorkflow(await json(response), catalog);
+      const issues: string[] = [];
+      const valid = new Map<MediaKind, string[]>();
       for (const [type, outputs] of workflow.outputs) {
-        const branch = workflowBranch(workflow.prompt, outputs);
-        const unavailable = Object.values(branch).find(node => !Object.hasOwn(catalog, node.class_type));
-        if (unavailable) throw new Error(`ComfyUI: ${unavailable.class_type} unavailable`);
+        const ids = outputs.filter(id => {
+          try {
+            const branch = workflowBranch(workflow.prompt, [id], workflow.issues);
+            const unavailable = Object.values(branch).find(node => !Object.hasOwn(catalog, node.class_type));
+            if (unavailable) throw new Error(`ComfyUI: ${unavailable.class_type} unavailable`);
+            return true;
+          } catch (cause) {
+            issues.push(`${type} #${id}: ${cause instanceof Error ? cause.message : "Invalid branch"}`);
+            return false;
+          }
+        });
+        if (ids.length) valid.set(type, ids);
+      }
+      const saved = (id: string) => !workflow.prompt[id]!.class_type.startsWith("Preview");
+      const hasSaved = [...valid.values()].some(ids => ids.some(saved));
+      workflow.outputs.clear();
+      for (const [type, ids] of valid) {
+        const outputs = hasSaved ? ids.filter(saved) : ids;
+        if (!outputs.length) continue;
+        workflow.outputs.set(type, outputs);
+        const branch = workflowBranch(workflow.prompt, outputs, workflow.issues);
         const imageInputs = Object.values(branch).filter(node => node.class_type === "LoadImage").length;
         const mode = imageInputs === 0 ? ["text"] : type === "image" ? [imageInputs === 1 ? "singleImage" : "multiReference"]
           : imageInputs === 1 ? ["singleImage"] : [[`imageReference:${imageInputs}`]];
         const modelId = createHash("sha256").update(file.path + "\0" + type).digest("hex");
         entry.models.push({ providerId: identity(connection), providerLabel: "ComfyUI", modelId, label, type, mode });
       }
+      if (issues.length) entry.error = issues.join("; ");
       entry.workflow = workflow;
     } catch (error) {
       entry.models = [];
@@ -151,7 +172,7 @@ export async function generate(type: MediaKind, input: MediaGenerationRequest, r
     const workflow = entry?.workflow;
     const outputs = workflow?.outputs.get(type);
     if (!workflow || !outputs) throw new Error("ComfyUI workflow unavailable");
-    const prompt = workflowBranch(workflow.prompt, outputs);
+    const prompt = workflowBranch(workflow.prompt, outputs, workflow.issues);
     applyWorkflowPrompt(prompt, input.prompt);
     const images = [...(input.images ?? []), ...[input.firstFrame, input.lastFrame].filter((x): x is MediaReference => !!x)];
     const loaders = Object.values(prompt).filter(node => node.class_type === "LoadImage");

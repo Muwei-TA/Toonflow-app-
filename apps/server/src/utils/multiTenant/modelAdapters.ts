@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { ModelAdapter, ModelExecution } from "@toonflow/multi-tenant-gateway/types";
-import { modelRouteSchema } from "@toonflow/multi-tenant-models/config";
-import type { ModelPrice, ModelRoute } from "@toonflow/multi-tenant-models/config";
+import { storedModelRouteSchema } from "@toonflow/multi-tenant-models/config";
+import type { ModelPrice, ModelRoute, StoredModelRoute } from "@toonflow/multi-tenant-models/config";
 import { translateMessage } from "@/lib/i18n";
 import { getModelLimits, getModelReasoning, providerSchema } from "@/utils/ai/provider";
 import { mediaModelsSchema, validateMediaProviderSource } from "@/utils/media/provider";
@@ -15,11 +15,12 @@ const mediaUpstreamSchema = z.object({
   source: z.string().min(1).max(2 * 1024 * 1024),
   config: z.record(z.string(), z.json()),
   upstreamModelId: z.string().min(1).max(256),
+  cloud: z.boolean().optional(),
   secretValues: z.array(z.string().min(1)).default([]),
 });
 export type MediaUpstream = z.infer<typeof mediaUpstreamSchema> & { model: z.infer<typeof mediaModelsSchema>[number] };
 const legacyMediaSchema = mediaUpstreamSchema.extend({
-  kind: z.literal("multiTenantMediaRoute"), route: modelRouteSchema,
+  kind: z.literal("multiTenantMediaRoute"), route: storedModelRouteSchema,
   revision: z.number().int().min(1).max(2147483647),
 });
 const requestSchema = z.object({ other: z.unknown().optional(), duration: z.number().finite().positive().optional() });
@@ -134,9 +135,11 @@ function publicRules(value: unknown, secrets: string[]) {
   });
 }
 
-function restoreMedia(value: unknown, route: ModelRoute): MediaUpstream {
+function restoreMedia(value: unknown, route: StoredModelRoute): MediaUpstream {
   const parsed = mediaUpstreamSchema.safeParse(value);
-  if (!parsed.success || parsed.data.upstreamModelId !== route.upstreamModelId) fail("媒体任务路由快照无效", 409);
+  if (!parsed.success || parsed.data.upstreamModelId !== route.upstreamModelId
+    || (parsed.data.cloud === true) !== (route.target === "toonflowCloud")
+    || (route.target === "toonflowCloud" && route.providerId !== "toonflow")) fail("媒体任务路由快照无效", 409);
   let metadata: ReturnType<typeof validateMediaProviderSource>;
   try { metadata = validateMediaProviderSource(parsed.data.source); }
   catch { fail("媒体任务路由快照无效", 409); }

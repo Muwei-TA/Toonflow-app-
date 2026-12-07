@@ -14,6 +14,8 @@ import { listTools, loadTool, validateToolConfig } from "@/utils/plugins/tools";
 import { listNodeServerTools, loadNodeServerTool } from "@/utils/plugins/nodes";
 import { browserRuntime } from "@/utils/browser";
 import conf from "@/utils/conf";
+import { localIdentityContext } from "@/utils/localAuth/context";
+import { currentIdentity } from "@/utils/multiTenant/context";
 import type { ThinkingLevel } from "@/lib/modelReasoning";
 import type { SingleAgentEvent, SingleAgentResult, SingleAgentStatus, SingleAgentToolDescriptor, SingleAgentToolReference, SingleAgentToolResult } from "./types";
 
@@ -37,6 +39,7 @@ type RunState = {
 };
 type SingleSession = {
   id: string;
+  owner: string;
   cwd: string;
   workspaceAvailable: boolean;
   history: SessionManager;
@@ -50,9 +53,16 @@ type SingleSession = {
 // ACT: 临时对话只保存在当前进程内，关闭后销毁；多进程部署需共享会话及回调通道。
 const sessions = new Map<string, SingleSession>();
 
+function sessionOwner() {
+  const tenant = currentIdentity();
+  if (tenant) return `tenant:${tenant.role}:${tenant.id}`;
+  const local = localIdentityContext.getStore();
+  return local ? `local:${local.role}:${local.id}` : "host";
+}
+
 function getSession(sessionId: string) {
   const session = sessions.get(sessionId);
-  if (!session || session.closed) throw Object.assign(new Error("临时对话不存在或已关闭"), { status: 404 });
+  if (!session || session.owner !== sessionOwner() || session.closed) throw Object.assign(new Error("临时对话不存在或已关闭"), { status: 404 });
   return session;
 }
 
@@ -116,7 +126,7 @@ export async function create(options: {
   const cwd = options.directory ?? join(dirname(conf.path), "singleAgent", id);
   if (!options.directory) await mkdir(cwd, { recursive: true });
   const session: SingleSession = {
-    id, cwd, workspaceAvailable: !!options.directory, history: SessionManager.inMemory(cwd),
+    id, owner: sessionOwner(), cwd, workspaceAvailable: !!options.directory, history: SessionManager.inMemory(cwd),
     systemPrompt: options.systemPrompt ?? "", tools: [], closed: false,
   };
   sessions.set(id, session);
@@ -396,6 +406,7 @@ export function assertWorkspaceBrowserAccess(browserSessionId: string) {
 export async function close(sessionId: string) {
   const session = sessions.get(sessionId);
   if (!session) return;
+  if (session.owner !== sessionOwner()) throw Object.assign(new Error("临时对话不存在或已关闭"), { status: 404 });
   if (session.closing) return session.closing;
   session.closed = true;
   const active = session.active;

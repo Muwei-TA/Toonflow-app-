@@ -139,6 +139,8 @@ const app = await createApp({ webRoot: "build/web", resolveModelRunner });
 
 工作区登录走本机 `/api/auth/*`。只有插件市场使用官方渠道：本地管理员在市场面板完成认证，服务端从 `settings.pluginMarketAuth` 读取市场 Token。市场登录与验证码由 `/api/channel/user/*` 提供，插件搜索、收藏、上传与管理使用 `/api/channel/plugin/*`。具体方法和路径见[接口清单](../.agent/apiRouterRoutes.md)。
 
+本地普通账号的记忆和协作指令保存在各自的个性化目录。管理员继续使用宿主原有的全局文档。本地模型安装和桌面更新由管理员操作。定时任务投递前会检查所属账号；无法确认所有者的历史宿主任务会暂停，管理员可在原工作区检查并重新启用。
+
 MCP 的 `searchPluginMarket` 与 Agent 市场工具复用同一市场认证。模型工具从当前配置的目录选择模型；更新检查使用管理员配置的私有更新源。
 
 ### 多语言维护

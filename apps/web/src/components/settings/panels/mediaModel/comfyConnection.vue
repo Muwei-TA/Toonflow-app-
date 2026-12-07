@@ -18,7 +18,7 @@
     <el-alert v-if="error" type="error" :title="error" :closable="false" showIcon />
     <ul v-if="workflows.length">
       <li v-for="item in workflows" :key="item.path">
-        {{ item.path }} <el-text size="small" :type="item.error ? 'warning' : 'info'">{{ item.error || item.types.join(' / ') }}</el-text>
+        {{ item.path }} <el-text size="small" :type="item.error ? 'warning' : 'info'">{{ [item.types.join(' / '), item.error].filter(Boolean).join(' · ') }}</el-text>
       </li>
     </ul>
     <el-text v-else-if="loaded && !error" type="info">此后端尚未保存工作流</el-text>

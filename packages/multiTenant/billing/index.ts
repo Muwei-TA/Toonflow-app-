@@ -3,8 +3,8 @@ import { z } from "zod";
 import { openDatabase } from "@toonflow/multi-tenant-db";
 import type { AdminDatabase, BillingRecord, WalletRecord } from "@toonflow/multi-tenant-db";
 import { calculateModelPrice } from "@toonflow/multi-tenant-models";
-import { modelPriceSchema, modelRouteSchema } from "@toonflow/multi-tenant-models/config";
-import type { ModelRoute } from "@toonflow/multi-tenant-models/config";
+import { modelPriceSchema, storedModelRouteSchema } from "@toonflow/multi-tenant-models/config";
+import type { StoredModelRoute } from "@toonflow/multi-tenant-models/config";
 import { billingCreditSchema, billingCurrencySchema, billingUsageSchema } from "./config";
 import type { BillingChargeReceipt, BillingCredit, BillingReleaseMetadata, BillingSettlement, BillingSnapshot, BillingUsage } from "./config";
 
@@ -31,7 +31,7 @@ const chargeDetailsSchema = z.strictObject({
 });
 const reserveSchema = z.strictObject({
   userId: z.uuid(), requestId: z.uuid(), requestHash: z.string().regex(/^[a-f0-9]{64}$/),
-  route: modelRouteSchema, revision: z.number().int().min(1).max(2147483647), maximumUsage: billingUsageSchema,
+  route: storedModelRouteSchema, revision: z.number().int().min(1).max(2147483647), maximumUsage: billingUsageSchema,
   recoverExisting: z.boolean().optional(),
 });
 const releaseMetadataSchema = z.strictObject({
@@ -170,7 +170,7 @@ export function createBilling(dataDirectory: string) {
       }
       return read(value.userId);
     },
-    async reserve(input: { userId: string; requestId: string; requestHash: string; route: ModelRoute; revision: number; maximumUsage: BillingUsage; recoverExisting?: boolean }) {
+    async reserve(input: { userId: string; requestId: string; requestHash: string; route: StoredModelRoute; revision: number; maximumUsage: BillingUsage; recoverExisting?: boolean }) {
       const value = reserveSchema.parse(input);
       if (!value.route.enabled) fail("模型路由已停用", 403);
       const quote = calculateModelPrice(value.route.salePrice, value.maximumUsage);
@@ -184,6 +184,11 @@ export function createBilling(dataDirectory: string) {
         routeId: value.route.id, label: value.route.label, type: value.route.type, revision: value.revision,
         salePrice: value.route.salePrice, costPrice: value.route.costPrice,
       };
+      if (value.route.target === "toonflowCloud") {
+        if (!value.recoverExisting) fail("模型路由已停用", 409);
+        const previous = await ownedRecord(db, value.requestId, value.userId);
+        if (previous.status !== "reserved") fail("模型路由已停用", 409);
+      }
       const result = await db.reserveWallet({
         requestId: value.requestId, userId: value.userId, currency: quote.currency, reservedMicros,
         requestHash: value.requestHash, details, createdAt: Date.now(),

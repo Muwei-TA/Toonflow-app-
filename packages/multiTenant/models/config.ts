@@ -17,13 +17,13 @@ export const modelPriceSchema = z.discriminatedUnion("mode", [
   z.strictObject({ mode: z.literal("perSecond"), currency: currencySchema, amount: modelAmountSchema }),
 ]);
 
-export const modelRouteSchema = z.strictObject({
+export const storedModelRouteSchema = z.strictObject({
   id: z.uuid(),
   publicId: publicModelIdSchema.optional(),
   label: z.string().trim().min(1).max(128),
   type: z.enum(["text", "image", "video", "audio"]),
   enabled: z.boolean(),
-  target: z.enum(["backend"]),
+  target: z.enum(["backend", "toonflowCloud"]),
   providerId: z.string().trim().min(1).max(96),
   upstreamModelId: z.string().trim().min(1).max(256),
   salePrice: modelPriceSchema,
@@ -32,6 +32,9 @@ export const modelRouteSchema = z.strictObject({
   route.type === "text" ? price.mode === "perMillionTokens"
     : route.type === "video" ? price.mode !== "perMillionTokens" : price.mode === "perRequest"),
 "文本模型须按百万 Token 计价，图片与音频须按次计价，视频可按次或按秒计价");
+
+export type StoredModelRoute = z.infer<typeof storedModelRouteSchema>;
+export const modelRouteSchema = storedModelRouteSchema.safeExtend({ target: z.literal("backend") });
 
 export const modelRoutesSchema = z.array(modelRouteSchema).max(500)
   .refine(routes => new Set(routes.map(route => route.id)).size === routes.length, "模型路由 ID 不能重复")

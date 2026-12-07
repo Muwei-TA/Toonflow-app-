@@ -41,7 +41,7 @@ export default router.put("/", validateFields({ expectedRevision: z.number().int
   }
   const localUser = u.localAuth.requestLocalUser(req);
   if (!u.multiTenant.isEnabled() && localUser?.role === "user") {
-    const saved = await u.localAuth.writeLocalUserSettings(localUser.id, u.multiTenant.userSettings(settings), req.body.expectedRevision);
+    const saved = await u.localAuth.writeLocalUserSettings(localUser.id, u.multiTenant.userSettings(settings, false, true), req.body.expectedRevision);
     res.set("X-Toonflow-Settings-Revision", String(saved.revision));
     return res.json(success({ multiTenantEnabled: false, aiModels: await u.ai.listAiModels() }, "设置已保存"));
   }

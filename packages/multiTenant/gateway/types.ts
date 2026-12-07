@@ -1,8 +1,8 @@
 import type { BillingCredit, BillingReleaseMetadata, BillingSettlement, BillingSnapshot, BillingUsage } from "@toonflow/multi-tenant-billing/config";
-import type { ManagedModelProvider, ModelPrice, ModelProvider, ModelRoute } from "@toonflow/multi-tenant-models/config";
+import type { ManagedModelProvider, ModelPrice, ModelProvider, ModelRoute, StoredModelRoute } from "@toonflow/multi-tenant-models/config";
 
 export type ModelType = ModelRoute["type"];
-export type ModelExecution<T = unknown> = { route: ModelRoute; revision: number; upstream: T; legacyFormat?: true };
+export type ModelExecution<T = unknown> = { route: StoredModelRoute; revision: number; upstream: T; legacyFormat?: true };
 export type ModelActor = { id: string; role: "user" | "admin" };
 export type ModelRequestContext = {
   actor: ModelActor | null;
@@ -47,7 +47,7 @@ export interface ModelSource<T> {
 
 export interface ModelAdapter<T, Public> {
   sources: Record<ModelRoute["target"], ModelSource<T>>;
-  restore(value: unknown, route: ModelRoute): T;
+  restore(value: unknown, route: StoredModelRoute): T;
   publicModel(execution: ModelExecution<T>): Public;
   validate(execution: ModelExecution<T>, request: unknown): void;
   maximumUsage(execution: ModelExecution<T>, request: unknown): BillingUsage;

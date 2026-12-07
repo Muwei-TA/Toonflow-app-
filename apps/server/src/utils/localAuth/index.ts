@@ -7,7 +7,7 @@ import { lstat, mkdir, open } from "@toonflow/file";
 import conf from "@/utils/conf";
 import { assertAppRequest } from "@/utils/mcp/control";
 import { isEnabled as isMultiTenantEnabled } from "@/utils/multiTenant/mode";
-import { localRoleContext, localSessionCookie } from "./context";
+import { localIdentityContext, localSessionCookie } from "./context";
 import { authenticateHost, canSetup } from "@/utils/multiTenant";
 
 const internalAuthHeader = "x-toonflow-internal-auth";
@@ -90,9 +90,11 @@ const adminOnlyPrefixes = [
 
 const adminOnlyExactRoutes = new Set([
   "PUT:/api/auth/settings",
-  "POST:/api/desktop/update",
-  "PUT:/api/desktop/update",
-  "DELETE:/api/desktop/update",
+  "POST:/api/desktop/update/check",
+  "POST:/api/desktop/update/download",
+  "POST:/api/desktop/update/apply",
+  "POST:/api/localmodels/download",
+  "POST:/api/localmodels/importfile",
   "POST:/api/nodes/install",
   "DELETE:/api/nodes/uninstall",
   "PUT:/api/nodes/setenabled",
@@ -314,6 +316,13 @@ export async function authenticateLocalRequest(req: Request): Promise<LocalAuthU
   const user = db.query<UserRow, [string]>(`SELECT * FROM "localAuthUsers" WHERE "id" = ?`).get(session.userId);
   if (!user || user.disabled === 1 || user.authVersion !== session.authVersion) return null;
   return toPublicUser(user);
+}
+
+export async function activeLocalIdentity(id: string) {
+  const db = await getDatabase();
+  return db.query<Pick<LocalAuthUser, "id" | "role">, [string]>(
+    `SELECT "id", "role" FROM "localAuthUsers" WHERE "id" = ? AND "disabled" = 0`,
+  ).get(id);
 }
 
 export function requestLocalUser(req: Request): LocalAuthUser | undefined {
@@ -671,5 +680,5 @@ export async function localAuthAccess(req: Request, res: Response, next: NextFun
   if (user.role !== "admin" && isAdminOnlyRoute(method, path)) {
     fail("仅本地管理员可执行此操作", 403);
   }
-  return localRoleContext.run(user.role, next);
+  return localIdentityContext.run(user, next);
 }

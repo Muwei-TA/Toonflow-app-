@@ -9,6 +9,21 @@ import { actualPlatform } from "@/lib/platform";
 import { currentUser, publicWeb, hostWeb } from "@/stores/multiTenant";
 import { loadLocalSession } from "@/stores/localAuth";
 
+async function createAdminApp() {
+  const [{ createAdminRouter }, { RouterView }] = await Promise.all([
+    import("@/pages/multiTenant/router"), import("vue-router"),
+  ]);
+  const router = createAdminRouter();
+  const app = createApp({ render: () => h(ElConfigProvider, { locale: elementLocales[locale.value] }, () => h(RouterView)) });
+  app.use(router);
+  await router.isReady();
+  if (actualPlatform.isLocalDesktop) {
+    const { registerDesktopProtocol } = await import("@/lib/desktopProtocol");
+    app.onUnmount(registerDesktopProtocol());
+  }
+  return app;
+}
+
 export async function initializeMultiTenant(): Promise<{ session: UserSession; app: App<Element> | undefined }> {
   const hostWindow = window as Window & { toonflowHostReady?: Promise<void> };
   await hostWindow.toonflowHostReady;
@@ -26,17 +41,7 @@ export async function initializeMultiTenant(): Promise<{ session: UserSession; a
       request: http, logoUrl, registrationEnabled: session.registrationEnabled, onAuthenticated: () => window.location.reload(),
     }, { art: () => h(authBackdrop) })) });
   } else if (!session.publicWeb && (session.enabled || session.host)) {
-    const [{ createAdminRouter }, { RouterView }] = await Promise.all([
-      import("@/pages/multiTenant/router"), import("vue-router"),
-    ]);
-    const router = createAdminRouter();
-    app = createApp({ render: () => h(ElConfigProvider, { locale: elementLocales[locale.value] }, () => h(RouterView)) });
-    app.use(router);
-    await router.isReady();
-    if (actualPlatform.isLocalDesktop) {
-      const { registerDesktopProtocol } = await import("@/lib/desktopProtocol");
-      app.onUnmount(registerDesktopProtocol());
-    }
+    app = await createAdminApp();
   } else if (!session.publicWeb) {
     const localSession = await loadLocalSession();
     if (!localSession.authenticated) {
@@ -53,17 +58,7 @@ export async function initializeMultiTenant(): Promise<{ session: UserSession; a
       app.onUnmount(registerLanguage());
       app.onUnmount(registerAppearance());
     } else if (window.location.hash.startsWith("#/multiTenant") && localSession.user?.role === "admin") {
-      const [{ createAdminRouter }, { RouterView }] = await Promise.all([
-        import("@/pages/multiTenant/router"), import("vue-router"),
-      ]);
-      const router = createAdminRouter();
-      app = createApp({ render: () => h(ElConfigProvider, { locale: elementLocales[locale.value] }, () => h(RouterView)) });
-      app.use(router);
-      await router.isReady();
-      if (actualPlatform.isLocalDesktop) {
-        const { registerDesktopProtocol } = await import("@/lib/desktopProtocol");
-        app.onUnmount(registerDesktopProtocol());
-      }
+      app = await createAdminApp();
     }
   }
   return { session, app };

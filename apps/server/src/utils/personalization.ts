@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, realpath } from "@toonflow/file";
 import { dirname, join } from "node:path";
 import conf from "@/utils/conf";
+import { localIdentityContext } from "@/utils/localAuth/context";
+import { readLocalUserSettings } from "@/utils/localAuth";
 import { lockWorkspaceFiles, resolveWorkspacePath, writeWorkspaceFile } from "@/utils/workspace/files";
 
 export type PersonalizationDocument = "memory" | "agents";
@@ -11,8 +13,10 @@ const documents = { memory: "memories/memory.md", agents: "AGENTS.md" };
 const labels = { memory: "全局记忆", agents: "全局 AGENTS.md" };
 export const maxDocumentLength = 20000;
 
-export function isMemoryEnabled() {
-  const value = conf.get("settings", {}).personalization;
+export async function isMemoryEnabled() {
+  const user = localIdentityContext.getStore();
+  const settings = user?.role === "user" ? (await readLocalUserSettings(user.id)).settings : conf.get("settings", {});
+  const value = settings.personalization;
   return !value || typeof value !== "object" || Array.isArray(value) || (value as Record<string, unknown>).memoryEnabled !== false;
 }
 
@@ -22,13 +26,18 @@ function result(content: string) {
 
 async function documentPath(document: PersonalizationDocument) {
   if (!Object.hasOwn(documents, document)) throw Object.assign(new Error("个性化文档类型无效"), { status: 400 });
-  const directory = dirname(conf.path);
-  await mkdir(directory, { recursive: true });
-  const directories = [directory, ...(document === "memory" ? [join(directory, "memories")] : [])];
+  const root = dirname(conf.path);
+  const user = localIdentityContext.getStore();
+  const parts = user?.role === "user" ? ["localUsers", "personalization", user.id] : [];
+  const directory = join(root, ...parts);
+  const directories = [root];
+  for (const part of parts) directories.push(join(directories.at(-1)!, part));
+  if (document === "memory") directories.push(join(directory, "memories"));
   for (const path of directories) {
-    const info = await lstat(path).catch((err: NodeJS.ErrnoException) => { if (err.code === "ENOENT") return null; throw err; });
-    if (info?.isSymbolicLink()) throw Object.assign(new Error("不能通过符号链接访问个性化文档"), { status: 403 });
-    if (info && !info.isDirectory()) throw Object.assign(new Error("个性化文档所在路径不是目录"), { status: 400 });
+    await mkdir(path, { mode: 0o700 }).catch((error: NodeJS.ErrnoException) => { if (error.code !== "EEXIST") throw error; });
+    const info = await lstat(path);
+    if (info.isSymbolicLink()) throw Object.assign(new Error("不能通过符号链接访问个性化文档"), { status: 403 });
+    if (!info.isDirectory()) throw Object.assign(new Error("个性化文档所在路径不是目录"), { status: 400 });
   }
   return (await resolveWorkspacePath(await realpath(directory), documents[document], true)).path;
 }

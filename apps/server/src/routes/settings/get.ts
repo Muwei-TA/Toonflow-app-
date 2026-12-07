@@ -17,7 +17,7 @@ export default router.get("/", async (req, res) => {
   if (!u.multiTenant.isEnabled() && localUser?.role === "user") {
     const saved = await u.localAuth.readLocalUserSettings(localUser.id);
     res.set("X-Toonflow-Settings-Revision", String(saved.revision));
-    return res.json(success({ ...u.multiTenant.userSettings(saved.settings), multiTenantEnabled: false, helloCompleted: true }));
+    return res.json(success({ ...u.multiTenant.userSettings(saved.settings, false, true), multiTenantEnabled: false, helloCompleted: true }));
   }
   const settings = u.conf.get("settings", {});
   if (res.locals.multiTenantWeb === true && user?.role === "admin") {

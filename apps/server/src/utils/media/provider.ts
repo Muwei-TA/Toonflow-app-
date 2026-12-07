@@ -568,9 +568,14 @@ export async function deleteMediaProvider(fileName: string, revision: string) {
 }
 
 export async function loadMediaProviderSource(source: string, config: Record<string, unknown> = {}, signal?: AbortSignal, fetchRequest = fetch, cwd?: string,
-  saveTaskData?: (data: ProviderTaskData) => Promise<void>) {
+  saveTaskData?: (data: ProviderTaskData) => Promise<void>, retiredCloudTask = false) {
   signal?.throwIfAborted();
-  const { id, terminal } = parseProvider(source);
+  const { id, terminal, value } = parseProvider(source);
+  if (retiredCloudTask) {
+    const token = value("token");
+    if (id !== "toonflow" || (token !== undefined && (typeof token !== "string" || !token.trim()))) invalid("媒体任务路由快照无效", 409);
+    if (typeof token === "string") config = { ...config, token };
+  }
   // ACT: VM 只隔离可信供应商的全局上下文；不可信代码需要独立进程等更强隔离。
   const context = createContext({
     Buffer, atob, btoa, URL, URLSearchParams, TextEncoder, TextDecoder, Blob,
