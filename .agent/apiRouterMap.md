@@ -1,6 +1,6 @@
 # 当前 API Router 图谱
 
-根据 2026-11-05 当前工作区源码整理。描述实际代码分支，不把规划当作已经实现的能力。本次只生成文档，没有启动服务、调用模型或修改业务代码。
+业务路径与数量按 2026-12-07 的路由注册核对。
 
 若要判断“哪些功能真正接入多租户、哪些仍走旧链路”，请先看 [多租户功能接入清单](multiTenantCoverage.md)。本页只描述连接和调用走向，不能用 URL 前缀判断功能是否已完成租户化。
 
@@ -14,7 +14,7 @@
 - [后台配置如何生效](#后台配置如何生效)
 - [数据最终存在哪里](#数据最终存在哪里)
 - [开启后的访问矩阵](#开启后的访问矩阵)
-- [完整 HTTP 接口清单](apiRouterRoutes.md)：216 个自动注册 API，以及自动路由之外的协议／宿主入口。
+- [完整 HTTP 接口清单](apiRouterRoutes.md)：214 个自动注册 API，以及自动路由之外的协议／宿主入口。
 
 当前发布设置页的“多租户能力”仍加载 `developmentNotice.vue`，显示“正在开发”。下面的“开启后”描述仓库中已经保留的 enabled 分支，不代表本次重新开放了启用入口。
 
@@ -31,16 +31,16 @@ flowchart TB
   mobile --> app
   app --> api["业务 API /api/*<br/>仍执行各自来源、路径、原生等校验"]
   api --> models["原模型执行入口<br/>文本 SDK／媒体供应商 .ts"]
-  api --> channel["channel 业务渠道<br/>账号／钱包／市场／社区／供应商来源"]
+  api --> channel["channel 业务渠道<br/>插件市场与市场认证"]
   api --> files["设置／项目／素材／任务／插件等工具"]
-  models --> upstream["第三方模型 API 或 Toonflow 云<br/>使用原配置的供应商凭据"]
-  channel --> cloud["Toonflow 云业务接口"]
+  models --> upstream["已配置的模型服务<br/>使用原配置的供应商凭据"]
+  channel --> cloud["官方插件市场"]
   files --> disk["settings.json、工作区、data 目录"]
 ```
 
-- 此时 `multiTenantAccess` 直接放行到旧业务链；各接口原有校验仍存在，不能理解为所有 API 无鉴权。
+- 独立模式由 `localAuthAccess` 校验本地账号会话与管理权限；协议入口另校验自己的访问凭证。
 - 四类模型已通过 Bun API 请求上游，浏览器不会因关闭多租户就直接调用付费模型。
-- 文本供应商来自 `settings.customProviders / toonflowProvider`；媒体复用 `data/providers/*.ts` 与 `mediaProviderConfigs`。没有多租户 SQL 钱包扣费，第三方／云端自己的收费照常存在。
+- 文本供应商来自 `settings.customProviders`；媒体复用 `data/providers/*.ts` 与 `mediaProviderConfigs`。没有多租户 SQL 钱包扣费，模型费用由所选供应商决定。
 - 设备互联共享目标后端的既有能力和获准目录，不等同于用户／租户隔离。连接目标实例时，处理业务的是目标 app。
 - 开发环境的 Vite `/api`、`/mcp`、`/a2a` 代理指向默认 `3000`，也不另实现业务后端。
 
@@ -64,7 +64,6 @@ flowchart TB
   creation --> gateway["统一 modelGateway<br/>目录、别名路由、报价、预占、结算"]
   sql -.->|"读取有效配置"| gateway
   gateway --> thirdParty["平台供应商 → 第三方模型"]
-  gateway --> cloud["平台专用云凭据 → Toonflow 云模型"]
   gateway --> sql
   creation --> workspace["统一工作区授权／文件入口<br/>主机旧项目；普通账号独立目录"]
 ```
@@ -101,9 +100,10 @@ flowchart TB
 flowchart TB
   transport["桌面／server／10888／设备／MCP 传输入口"] --> cors["cors → languageRequest"]
   cors --> access["multiTenantAccess<br/>关闭：继续；开启：入口与身份授权"]
-  access --> parser["A2A JSON → 指定上传 raw<br/>→ 通用 JSON / urlencoded"]
+  access --> localAuth["localAuthAccess：独立模式账号与权限"]
+  localAuth --> parser["A2A JSON → 指定上传 raw<br/>→ 通用 JSON / urlencoded"]
   parser --> native["/api/desktop 原生请求校验"]
-  native --> auto["router.ts：216 个自动注册 API"]
+  native --> auto["router.ts：214 个自动注册 API"]
   auto --> mcp["手工挂载 /mcp"]
   mcp --> a2a["手工挂载 /a2a"]
   a2a --> staticWeb["Web 静态文件"]
@@ -129,33 +129,36 @@ flowchart TB
 
 ## 全部业务路由分组
 
-以下 21 个家族合计 **216 个自动注册接口**。表中的家族名称都是 `/api/` 后的第一段；逐条方法、完整路径和源码见[完整清单](apiRouterRoutes.md)。这些是功能归属，不代表多租户所有角色都可访问。
+以下 24 个家族合计 **214 个自动注册接口**。表中的家族名称都是 `/api/` 后的第一段；逐条方法、完整路径和源码见[完整清单](apiRouterRoutes.md)。这些是功能归属，不代表多租户所有角色都可访问。
 
 | 家族 | 数量 | 业务走向 |
 | --- | ---: | --- |
-| `agent` | 14 | 服务端 Agent 会话、执行、流与控制 → Agent runtime → 文本／工具能力 |
+| `agent` | 17 | 服务端 Agent 会话、执行、流与控制 → Agent runtime → 文本／工具能力 |
 | `agents` | 9 | 团队插件与 A2A 配置 → 插件文件、配置与运行时 |
 | `ai` | 9 | 文本／媒体目录、生成、媒体报价、余额与任务 → AI／媒体工具 → 多租户时统一 gateway |
 | `assets` | 6 | 全局素材读写与预览 → 素材目录；普通账号未开放 |
+| `auth` | 12 | 本地账号初始化、会话与用户管理 |
 | `browser` | 2 | 浏览器工具状态与控制 → 服务端浏览器运行时 |
-| `channel` | 37 | 账号、社区、模型、供应商、插件、子账号、用户与钱包 → getChannel → Toonflow 云业务 |
+| `channel` | 9 | 市场认证与插件操作 → getChannel → 官方插件市场 |
 | `desktop` | 16 | 窗口、目录选择、更新等 → 桌面宿主能力与原生请求校验 |
 | `ext` | 6 | 扩展插件列表、内容、安装与控制 → 扩展目录与插件工具 |
 | `ffmpeg` | 6 | 媒体处理 → 共享 FFmpeg 能力与工作区文件 |
+| `localModels` | 9 | 本地模型与媒体处理 |
 | `mcp` | 13 | 页面连接、资源、工具与外部 MCP 配置 → MCP runtime；与协议 `/mcp` 区分 |
 | `media` | 1 | 二进制媒体预览 → mediaPreview；不是音频生成模型路由 |
 | `mobileLink` | 6 | 设备互联配置、配对、设备管理 → mobileLink runtime |
-| `multiTenant` | 30 | 管理认证、账号、路由、供应商、计费、策略与创作认证 → 对应独立领域包 |
+| `multiTenant` | 29 | 管理认证、账号、路由、供应商、计费、策略与创作认证 → 对应独立领域包 |
 | `nodes` | 6 | 节点插件列表、文件、安装与控制 → 节点目录与插件工具 |
 | `plugins` | 2 | 插件开发、构建／安装预览与导出 → 插件工具及本机权限校验 |
-| `providers` | 11 | 原文本／媒体供应商安装、源码、配置与调试 → 原供应商抽象；公开多租户入口拒绝 |
+| `pluginServer` | 3 | 插件服务连接和消息转发 |
+| `providers` | 10 | 独立模式供应商配置与调试 |
 | `settings` | 5 | 设置、个性化及系统提示词 → settings；普通账号仅 get/save 放行 |
 | `singleAgent` | 5 | 单 Agent 会话与流 → 同一 Agent runtime／模型执行能力 |
 | `skills` | 10 | 技能内容、安装与控制 → 技能目录与工具 |
 | `tools` | 7 | 工具插件与执行 → 工具运行时；模型工具继续进入统一模型／媒体链 |
-| `workspaces` | 14 | 项目目录、文件、预览等 → resolveWorkspace → 文件边界 → @toonflow/file |
+| `workspaces` | 16 | 项目目录、文件、预览等 → resolveWorkspace → 文件边界 → @toonflow/file |
 
-另外有手工协议 `/mcp`、`/a2a/:name`，桌面／移动端壳层 `/api/connection/*`，移动端本地能力与独立 updateServer；它们不计入上述 216 个，详见清单附录。当前移动壳未调用 `startMultiTenantRuntime`，不能将它画成已支持晋升多租户主机。
+另外有手工协议 `/mcp`、`/a2a/:name`，桌面／移动端壳层 `/api/connection/*`，移动端本地能力与独立 updateServer；它们不计入上述 214 个，详见清单附录。当前移动壳未调用 `startMultiTenantRuntime`，不能将它画成已支持晋升多租户主机。
 
 ## 模型目录路由报价与扣费
 
@@ -195,18 +198,15 @@ flowchart TB
   snapshot --> reserve["统一 reserve / reserveSnapshot<br/>普通账号 SQL 预占；超管免内部钱包"]
   reserve --> execute{"按已冻结来源执行"}
   execute -->|"target=backend"| backend["平台第三方配置<br/>复用文本 SDK／媒体 .ts VM"]
-  execute -->|"target=toonflowCloud"| cloud["平台专用云配置<br/>复用文本 SDK／云媒体供应商"]
   backend --> provider["实际第三方模型服务"]
-  cloud --> toonflow["实际 Toonflow 云模型服务"]
   provider --> outcome["可信用量、提交与交付证据<br/>统一 ModelOutcome"]
-  toonflow --> outcome
   outcome --> finalize["gateway.finalize"]
   finalize --> settled["可信用量 → settled<br/>结算并归还预占差额"]
   finalize --> released["明确可释放且无交付 → released"]
   finalize --> held["结果未知／交付后缺用量／结算失败<br/>held：SQL 仍为 reserved"]
 ```
 
-`backend` 表示 Bun 直接请求平台配置的供应商，不代表模型在本机计算。真实上游费用由平台供应商账号／专用云凭据承担；内部用户售价与上游成本是两个字段。
+`backend` 表示 Bun 直接请求平台配置的供应商，不代表模型在本机计算。真实上游费用由平台配置的供应商账号承担；内部用户售价与上游成本是两个字段。
 
 | 环节 | 文本 | 图片／视频／音频 |
 | --- | --- | --- |
@@ -231,7 +231,7 @@ flowchart TB
   api --> gateway["modelGateway<br/>统一模型与账务管理入口"]
   api --> auth["auth：账号、注册策略、会话"]
   api --> drafts["sourceMapping：其他来源草稿"]
-  gateway --> models["models<br/>供应商／路由／售价与成本／专用云配置"]
+  gateway --> models["models<br/>供应商／路由／售价与成本"]
   gateway --> billing["billing<br/>用户钱包／充值／预占与账目"]
   models --> db["db → Drizzle → SQLite 或 MySQL 8.0"]
   billing --> db
@@ -245,7 +245,6 @@ flowchart TB
 | 总览／系统配置 | `GET state`、`PUT enabled`、`PUT registration` | 服务状态、多租户启停、是否允许注册 |
 | 用户管理 | `GET users/list`、`POST users/create`、`PUT users/state`、`PUT users/password` | 普通账号列表、新增、启禁用、密码重置；不会分配旧项目 |
 | 供应商管理 | `GET providers/get`、`POST providers/inspect`、`PUT providers/save` | 平台供应商 source/config，沿用原供应商抽象 |
-| 专用云凭据 | `POST models/cloud` | 经 channel 获取／校验云供应商能力后加密持久化，无个人云 token 回退 |
 | 模型路由 | `GET models/get`、`GET models/available`、`PUT models/save` | 对外别名 → 实际模型／来源 |
 | 价格配置 | 同一 `models/get`、`models/save` | 路由的 salePrice／costPrice，不是另一套价格系统 |
 | 用户余额与账目 | `GET billing/user`、`POST billing/credit`、`POST billing/release` | 幂等充值、查询、带审计原因释放预占 |
@@ -253,7 +252,7 @@ flowchart TB
 
 本表省略共同前缀 `/api/multiTenant/`，准确路径以[完整接口清单](apiRouterRoutes.md)为准。
 
-供应商、路由、价格和平台云配置共用全局 `revision` CAS。修改对新请求生效；既有执行及任务沿用冻结版本，不因改价／改绑而重算或改派。`sourceMapping` 的历史 `models` 字段仅兼容保存，实际模型使用独立 `modelRouting`，不能把来源草稿画成已应用的分流器。
+供应商、路由和价格共用全局 `revision` CAS。修改对新请求生效；既有执行及任务沿用冻结版本，不因改价／改绑而重算或改派。`sourceMapping` 的历史 `models` 字段仅兼容保存，实际模型使用独立 `modelRouting`，不能把来源草稿画成已应用的分流器。
 
 adminWeb 当前管理上述已经接入的内容，并不等于所有旧平台设置都有对应后台页面。被禁止的旧 providers、插件安装或 MCP 配置 API，不会自动获得一个新的管理 UI。
 
@@ -285,7 +284,7 @@ flowchart TB
 | `settings.json` | 独立配置、平台启停、主机旧 stores；超管创作白名单沿原文件保存 |
 | SQL `multiTenantAdmin / multiTenantUser / multiTenantWebSession` | 超管、普通账号、创作会话；用户 settings 与 settingsRevision 在 User 表；管理会话另绑定当前进程 |
 | SQL `multiTenantSettings` | 平台注册策略 registrationEnabled，不是用户偏好表 |
-| SQL `multiTenantModelRouting` | 路由、售价／成本、加密供应商／云配置、共享 revision |
+| SQL `multiTenantModelRouting` | 路由、售价／成本、加密供应商配置与保留的历史数据、共享 revision |
 | SQL `multiTenantWallet / multiTenantBillingLedger` | 钱包、幂等充值、预占、结算、释放及审计 |
 | SQL `multiTenantSourceMapping` | 业务来源草稿与 revision，不是数据库连接信息 |
 | 工作区与 `data/mediaTasks` | 画布、素材、对话、任务文件；没有全量改为 SQL |
@@ -310,9 +309,8 @@ flowchart TB
 | 工作区文件 | 403 | 旧项目及获准目录 | 仅本人根目录；reveal 不开放 |
 | 本人余额 | 403 | 返回空内部钱包 | 本人钱包／安全账目 |
 | nodes get/files、ext list/read、tools get | 403 | 允许 | 精确只读入口允许 |
-| 社区六个只读接口 | 403 | 允许 | 精确只读入口允许 |
 | Agent、singleAgent、全局素材、FFmpeg、媒体预览等旧创作能力 | 403 | 仍受各自业务条件约束 | 403 |
-| 旧供应商／个人云账户钱包／插件安装／MCP servers 配置 | 403 | 403 | 403 |
+| 独立供应商管理／插件安装／MCP servers 配置 | 403 | 403 | 403 |
 | `/api/desktop/*` | ready 及获准原生能力 | 403 | 403 |
 | 旧 mobileLink | listener 停止；控制路径也不用于创作 | 403 | 403 |
 | 协议 `/mcp`、`/a2a` | 403 | 还需协议自身开关／Token／配置；不代表完整多租户协议支持 | 403 |

@@ -150,8 +150,7 @@
   <a href="https://github.com/HBAI-Ltd/Toonflow-app/releases">下載桌面版</a> ·
   <a href="https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf">使用教學</a> ·
   <a href="https://api.toonflow.net/console/plugIn">外掛市集</a> ·
-  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">開發者文件</a> ·
-  <a href="https://api.toonflow.net/">官方模型平台</a>
+  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">開發者文件</a>
 </p>
 
 <p align="center">
@@ -234,7 +233,7 @@ https://github.com/user-attachments/assets/56d81114-7521-454c-9ec9-972567eddda9
 
 **免費嗎？** MIT 開源，可免費自行部署；第三方模型 API 可能收費。
 
-**支援哪些模型？** 內建 Seedance、Seedream、MiniMax、Wan 等，也能接第三方 API、本地大模型和 ComfyUI，詳見[使用教學](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf)。
+**支援哪些模型？** 可用模型取決於已設定的供應商。可接入第三方 API、本機大型語言模型和 ComfyUI。 [使用教學](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf)
 
 **支援哪些系統？** Windows、macOS、Linux、Android，以及 Docker 和伺服器部署。
 
@@ -479,7 +478,7 @@ bun run start:server
 
 ### 4.4 存取與資料說明
 
-- 目前服務使用固定連接埠 `3000`，功能頁面與 API 沒有獨立的登入驗證。安裝在伺服器上時，請透過防火牆或安全群組限制 `3000` 連接埠的存取來源；公開網路存取需設定具備身分驗證的反向代理。
+- 應用程式使用本機帳號登入。首次建立管理員時，請透過服務程序的回送位址連線，預設連接埠為 `3000`。 安裝在伺服器上時，請透過防火牆或安全群組限制 `3000` 連接埠的存取來源；公開網路存取需設定具備身分驗證的反向代理。
 - 個人遠端使用可在自己的電腦上執行 `ssh -N -L 3000:127.0.0.1:3000 用户名@服务器地址`（將 `用户名@服务器地址` 替換為實際的使用者名稱與伺服器位址），保持連線後開啟 `http://127.0.0.1:3000`，無需將伺服器的 `3000` 連接埠對公開網路開放。
 - 直接安裝時，設定、外掛與工作區預設儲存在儲存庫的 `data/`；Docker 安裝則儲存在資料磁碟區內的 `/app/data/`。遷移或備份時請完整保留。進入頁面後選擇伺服器工作區內的 `myProject`，更多專案可在對應的 `workspaces/` 下建立子目錄。
 - 兩種安裝方式均包含系統 FFmpeg。模型服務的 API Key 仍需在頁面內設定。

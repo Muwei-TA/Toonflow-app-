@@ -150,8 +150,7 @@
   <a href="https://github.com/HBAI-Ltd/Toonflow-app/releases">Tải ứng dụng</a> ·
   <a href="https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf">Hướng dẫn sử dụng</a> ·
   <a href="https://api.toonflow.net/console/plugIn">Chợ plugin</a> ·
-  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">Tài liệu nhà phát triển</a> ·
-  <a href="https://api.toonflow.net/">Nền tảng mô hình chính thức</a>
+  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">Tài liệu nhà phát triển</a>
 </p>
 
 <p align="center">
@@ -234,7 +233,7 @@ Xin cảm ơn các đối tác sau đã hỗ trợ dự án mã nguồn mở Too
 
 **Có miễn phí không?** Giấy phép MIT, tự triển khai miễn phí; API mô hình bên thứ ba có thể tính phí.
 
-**Hỗ trợ mô hình nào?** Tích hợp Seedance, Seedream, MiniMax, Wan…, có thể nối API bên thứ ba, LLM cục bộ và ComfyUI. Xem [hướng dẫn](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf).
+**Hỗ trợ mô hình nào?** Các mô hình khả dụng phụ thuộc vào nhà cung cấp bạn đã cấu hình. Bạn có thể kết nối API bên thứ ba, LLM cục bộ và ComfyUI. [hướng dẫn](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf)
 
 **Hỗ trợ hệ điều hành nào?** Windows, macOS, Linux, Android, cùng Docker và máy chủ.
 
@@ -479,7 +478,7 @@ Khi thấy thông báo “Khởi động dịch vụ thành công” (`服务启
 
 ### 4.4 Truy cập và dữ liệu
 
-- Dịch vụ hiện dùng cổng cố định `3000`; giao diện nghiệp vụ và API không có cơ chế xác thực đăng nhập riêng. Khi cài đặt trên máy chủ, hãy dùng tường lửa hoặc nhóm bảo mật để giới hạn nguồn truy cập cổng `3000`. Truy cập qua Internet cần được cấu hình qua reverse proxy có xác thực.
+- Đăng nhập bằng tài khoản cục bộ. Tạo quản trị viên đầu tiên qua địa chỉ loopback của tiến trình máy chủ (cổng mặc định `3000`). Khi cài đặt trên máy chủ, hãy dùng tường lửa hoặc nhóm bảo mật để giới hạn nguồn truy cập cổng `3000`. Truy cập qua Internet cần được cấu hình qua reverse proxy có xác thực.
 - Để sử dụng cá nhân từ xa, chạy `ssh -N -L 3000:127.0.0.1:3000 用户名@服务器地址` trên máy tính của bạn, thay `用户名` bằng tên người dùng và `服务器地址` bằng địa chỉ máy chủ. Giữ kết nối rồi mở `http://127.0.0.1:3000`, không cần mở cổng `3000` của máy chủ ra Internet.
 - Khi cài trực tiếp, cấu hình, plugin và không gian làm việc mặc định được lưu trong `data/` của kho mã. Với Docker, dữ liệu được lưu trong `/app/data/` thuộc volume dữ liệu. Hãy giữ đầy đủ nội dung khi di chuyển hoặc sao lưu. Sau khi mở giao diện, chọn `myProject` trong không gian làm việc trên máy chủ; có thể tạo thư mục con trong `workspaces/` tương ứng cho các dự án khác.
 - Cả hai cách cài đặt đều bao gồm FFmpeg của hệ thống. Bạn vẫn cần cấu hình API Key của dịch vụ mô hình trên giao diện.

@@ -150,8 +150,7 @@ Toonflow is an open-source AI creation tool for short dramas, animated comics an
   <a href="https://github.com/HBAI-Ltd/Toonflow-app/releases">Download</a> ·
   <a href="https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf">User Guide</a> ·
   <a href="https://api.toonflow.net/console/plugIn">Plugin Marketplace</a> ·
-  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">Developer Documentation</a> ·
-  <a href="https://api.toonflow.net/">Official Model Platform</a>
+  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">Developer Documentation</a>
 </p>
 
 <p align="center">
@@ -234,7 +233,7 @@ Thank you to the following partners for supporting the Toonflow open-source proj
 
 **Is it free?** MIT-licensed and free to self-host; third-party model APIs may charge.
 
-**Which models are supported?** Built-in Seedance, Seedream, MiniMax, Wan and more, plus third-party APIs, local LLMs and ComfyUI. See the [tutorial](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf).
+**Which models are supported?** Available models depend on the providers you configure. You can connect third-party APIs, local LLMs and ComfyUI. [tutorial](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf)
 
 **Which platforms?** Windows, macOS, Linux, Android, plus Docker and server deployment.
 
@@ -479,7 +478,7 @@ When you see “服务启动成功” (service started successfully), open `http
 
 ### 4.4 Access and Data
 
-- The service currently uses the fixed port `3000`. The web interface and API do not have separate login authentication. For server installations, restrict access to port `3000` through a firewall or security group. Public access requires a reverse proxy with authentication.
+- Sign in with a local account. Create the first administrator through the server process’s loopback interface (default port `3000`). For server installations, restrict access to port `3000` through a firewall or security group. Public access requires a reverse proxy with authentication.
 - For personal remote access, run `ssh -N -L 3000:127.0.0.1:3000 username@server-address` on your own computer. Keep the connection open, then visit `http://127.0.0.1:3000`. You do not need to expose the server's port `3000` to the public internet.
 - With direct installation, settings, plugins, and workspaces are stored in the repository's `data/` directory by default. With Docker, they are stored at `/app/data/` inside the data volume. Preserve the entire directory when migrating or backing up. After opening the page, select `myProject` in the server workspace. Create subdirectories under the corresponding `workspaces/` directory for additional projects.
 - Both installation methods include system FFmpeg. You still need to configure API keys for model services in the interface.

@@ -150,8 +150,7 @@
   <a href="https://github.com/HBAI-Ltd/Toonflow-app/releases">デスクトップ版をダウンロード</a> ·
   <a href="https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf">ユーザーガイド</a> ·
   <a href="https://api.toonflow.net/console/plugIn">プラグインマーケット</a> ·
-  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">開発者向けドキュメント</a> ·
-  <a href="https://api.toonflow.net/">公式モデルプラットフォーム</a>
+  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">開発者向けドキュメント</a>
 </p>
 
 <p align="center">
@@ -234,7 +233,7 @@ Toonflow オープンソースプロジェクトをご支援くださるパー�
 
 **無料ですか？** MIT ライセンスで無料でセルフホストできます。外部モデル API は有料の場合があります。
 
-**対応モデルは？** Seedance、Seedream、MiniMax、Wan などを内蔵し、外部 API、ローカル LLM、ComfyUI も接続できます。詳しくは[使い方ガイド](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf)へ。
+**対応モデルは？** 利用できるモデルは設定したプロバイダーによって異なります。外部 API、ローカル LLM、ComfyUI を接続できます。 [使い方ガイド](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf)
 
 **対応 OS は？** Windows、macOS、Linux、Android、Docker とサーバー導入。
 
@@ -479,7 +478,7 @@ bun run start:server
 
 ### 4.4 アクセスとデータについて
 
-- 現在のサービスは固定ポート `3000` を使用し、アプリの画面と API に独立したログイン認証はありません。サーバーにインストールする場合は、ファイアウォールやセキュリティグループでポート `3000` への接続元を制限してください。インターネットに公開する場合は、認証付きのリバースプロキシが必要です。
+- ローカルアカウントでログインします。初回の管理者はサーバープロセスのループバックアドレス（既定ポート `3000`）から作成してください。 サーバーにインストールする場合は、ファイアウォールやセキュリティグループでポート `3000` への接続元を制限してください。インターネットに公開する場合は、認証付きのリバースプロキシが必要です。
 - 個人でリモート利用する場合は、自分のコンピューターで `ssh -N -L 3000:127.0.0.1:3000 用户名@服务器地址` を実行します（`用户名@服务器地址` は実際のユーザー名とサーバーアドレスに置き換えてください）。接続を維持したまま `http://127.0.0.1:3000` を開けば、サーバーのポート `3000` をインターネットに公開する必要はありません。
 - 直接インストールした場合、設定、プラグイン、ワークスペースは既定でリポジトリ内の `data/` に保存されます。Docker ではデータボリューム内の `/app/data/` に保存されます。移行やバックアップでは、このデータをすべて保持してください。画面を開いたらサーバーのワークスペース内にある `myProject` を選択します。プロジェクトを追加する場合は、対応する `workspaces/` 配下にサブディレクトリを作成できます。
 - どちらのインストール方法にもシステムの FFmpeg が含まれます。モデルサービスの API Key は、別途画面から設定する必要があります。

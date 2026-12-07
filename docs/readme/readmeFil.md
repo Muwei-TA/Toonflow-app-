@@ -150,8 +150,7 @@
   <a href="https://github.com/HBAI-Ltd/Toonflow-app/releases">I-download</a> ·
   <a href="https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf">Gabay sa Paggamit</a> ·
   <a href="https://api.toonflow.net/console/plugIn">Pamilihan ng mga Plugin</a> ·
-  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">Dokumentasyon para sa mga Developer</a> ·
-  <a href="https://api.toonflow.net/">Opisyal na Platform ng mga Modelo</a>
+  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">Dokumentasyon para sa mga Developer</a>
 </p>
 
 <p align="center">
@@ -234,7 +233,7 @@ Salamat sa mga sumusunod na katuwang sa pagsuporta sa open-source na proyektong 
 
 **Libre ba?** MIT license at libreng i-self-host; maaaring may bayad ang third-party model API.
 
-**Anong mga model?** Built-in ang Seedance, Seedream, MiniMax, Wan at iba pa; puwede rin ang third-party API, lokal na LLM at ComfyUI. Tingnan ang [gabay](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf).
+**Anong mga model?** Depende sa mga provider na na-configure mo ang mga magagamit na modelo. Maaari kang kumonekta sa mga third-party API, lokal na LLM at ComfyUI. [gabay](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf)
 
 **Anong mga platform?** Windows, macOS, Linux, Android, pati Docker at server.
 
@@ -479,7 +478,7 @@ Kapag nakita ang “服务启动成功” (matagumpay na nagsimula ang serbisyo)
 
 ### 4.4 Pag-access at Data
 
-- Kasalukuyang ginagamit ng serbisyo ang nakapirming port na `3000`. Walang hiwalay na pagpapatunay sa pag-login ang web interface at API. Sa pag-install sa server, limitahan ang access sa port `3000` sa pamamagitan ng firewall o security group. Kailangan ng reverse proxy na may authentication para sa pampublikong access.
+- Mag-sign in gamit ang lokal na account. Gawin ang unang administrator sa loopback address ng server process (default na port `3000`). Sa pag-install sa server, limitahan ang access sa port `3000` sa pamamagitan ng firewall o security group. Kailangan ng reverse proxy na may authentication para sa pampublikong access.
 - Para sa personal na remote access, patakbuhin ang `ssh -N -L 3000:127.0.0.1:3000 username@server-address` sa sarili mong computer. Panatilihing bukas ang koneksyon at pumunta sa `http://127.0.0.1:3000`. Hindi kailangang ilantad ang port `3000` ng server sa pampublikong internet.
 - Sa direktang pag-install, karaniwang nakaimbak ang mga setting, plugin, at workspace sa directory na `data/` ng repository. Sa Docker, nasa `/app/data/` ang mga ito sa loob ng data volume. Panatilihin ang buong directory kapag naglilipat o gumagawa ng backup. Pagkabukas ng pahina, piliin ang `myProject` sa workspace ng server. Gumawa ng mga subdirectory sa kaukulang `workspaces/` directory para sa iba pang proyekto.
 - Kasama ang system FFmpeg sa dalawang paraan ng pag-install. Kailangan pa ring ilagay sa interface ang mga API key para sa mga serbisyo ng modelo.

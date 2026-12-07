@@ -150,8 +150,7 @@
   <a href="https://github.com/HBAI-Ltd/Toonflow-app/releases">다운로드</a> ·
   <a href="https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf">사용 가이드</a> ·
   <a href="https://api.toonflow.net/console/plugIn">플러그인 마켓</a> ·
-  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">개발자 문서</a> ·
-  <a href="https://api.toonflow.net/">공식 모델 플랫폼</a>
+  <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">개발자 문서</a>
 </p>
 
 <p align="center">
@@ -234,7 +233,7 @@ Toonflow 오픈 소스 프로젝트를 지원해 주시는 다음 파트너 여�
 
 **무료인가요?** MIT 라이선스로 무료 자체 배포가 가능하며, 외부 모델 API는 유료일 수 있습니다.
 
-**어떤 모델을 지원하나요?** Seedance, Seedream, MiniMax, Wan 등을 내장하고 외부 API, 로컬 LLM, ComfyUI도 연결할 수 있습니다. [사용 가이드](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf)를 참고하세요.
+**어떤 모델을 지원하나요?** 사용 가능한 모델은 설정한 공급자에 따라 달라집니다. 외부 API, 로컬 LLM, ComfyUI를 연결할 수 있습니다. [사용 가이드](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf)
 
 **지원 플랫폼은?** Windows, macOS, Linux, Android, Docker 및 서버 배포.
 
@@ -479,7 +478,7 @@ bun run start:server
 
 ### 4.4 접속과 데이터
 
-- 서비스는 현재 고정 포트 `3000`을 사용합니다. 웹 인터페이스와 API에는 별도의 로그인 인증이 없습니다. 서버에 설치할 때는 방화벽이나 보안 그룹으로 포트 `3000`의 접근을 제한하세요. 인터넷에 공개하려면 인증 기능을 갖춘 리버스 프록시가 필요합니다.
+- 로컬 계정으로 로그인합니다. 첫 관리자 계정은 서버 프로세스의 루프백 주소(기본 포트 `3000`)에서 생성하세요. 서버에 설치할 때는 방화벽이나 보안 그룹으로 포트 `3000`의 접근을 제한하세요. 인터넷에 공개하려면 인증 기능을 갖춘 리버스 프록시가 필요합니다.
 - 개인용 원격 접속은 자신의 컴퓨터에서 `ssh -N -L 3000:127.0.0.1:3000 username@server-address`를 실행하세요. 연결을 유지한 상태로 `http://127.0.0.1:3000`에 접속하면 됩니다. 서버의 `3000` 포트를 인터넷에 공개할 필요가 없습니다.
 - 직접 설치하면 설정, 플러그인, 작업 공간은 기본적으로 저장소의 `data/` 디렉터리에 저장됩니다. Docker에서는 데이터 볼륨 안의 `/app/data/`에 저장됩니다. 이전하거나 백업할 때 디렉터리 전체를 보존하세요. 페이지를 연 뒤 서버 작업 공간에서 `myProject`를 선택하세요. 다른 프로젝트를 추가하려면 해당 `workspaces/` 디렉터리 아래에 하위 디렉터리를 만드세요.
 - 두 설치 방식 모두 시스템 FFmpeg를 포함합니다. 모델 서비스의 API 키는 인터페이스에서 별도로 설정해야 합니다.
